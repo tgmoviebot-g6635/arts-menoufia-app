@@ -49,7 +49,7 @@ function authScreen() {
   });
   signupBtn.onclick = () => busy(signupBtn, async () => {
     if (!name.value.trim()) throw new Error("اكتب اسمك");
-    if (!dept.value) throw new Error("اختر قسمك");
+    if (dept.options.length > 1 && !dept.value) throw new Error("اختر قسمك");
     if (pass.value.length < 6) throw new Error("كلمة السر 6 حروف على الأقل");
     let cred;
     try { cred = await A.createUserWithEmailAndPassword(auth, email.value.trim(), pass.value); }
