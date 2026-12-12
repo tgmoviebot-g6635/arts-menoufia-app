@@ -2,6 +2,11 @@
 
 منصة طلاب كلية الآداب، جامعة المنوفية. Firebase (خطة مجانية) + GitHub Pages.
 
+**المشروع الحالي:** `arts-menoufia` (Spark، Firestore في eur3، Email/Password مفعّل).
+بيانات المشروع في بلوك `FB` في أعلى `next/assets/js/core.js` — تغيير المشروع = تغيير البلوك ده وبس.
+
+**بناء ملف واحد:** `node build-single.mjs` ينتج `dist/ArtsMenoufia.html` و`-Manager` و`-Owner` (كل حاجة inline).
+
 ## المسارات
 
 | الملف | الوصف |
