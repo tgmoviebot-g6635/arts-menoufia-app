@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arts Menoufia - المالك</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&display=swap');
+:root{color-scheme:dark;--ink:#f4f6ff;--mute:#aab3d6;--glass:#ffffff12;--line:#ffffff26;--a:#7c6cff;--b:#22c7e8}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Alexandria,Tahoma,sans-serif;color:var(--ink);background:radial-gradient(28rem 28rem at 95% 5%,#7c3aed99,transparent 70%),radial-gradient(26rem 26rem at 0 50%,#0891b280,transparent 70%),radial-gradient(28rem 28rem at 80% 100%,#db277766,transparent 70%),#0a0d22;background-attachment:fixed}
+main{max-width:520px;margin:auto;padding:20px 16px 90px}
+h1{font-size:1.3rem;font-weight:800;text-align:center}h2,h3{margin:8px 0}p,small{color:var(--mute);line-height:1.8}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:28px;backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);box-shadow:0 20px 50px #0006,inset 0 1px 0 #ffffff30;padding:20px;margin:16px 0;overflow-wrap:anywhere}
+input,select,textarea,button{font:inherit;width:100%;min-height:52px;padding:12px 16px;margin:7px 0;border-radius:16px;border:1px solid var(--line);background:#ffffff0d;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--a)}::placeholder{color:var(--mute)}option{background:#151a38}
+button{border:0;background:linear-gradient(120deg,var(--a),var(--b));font-weight:600;cursor:pointer}
+.auth{text-align:center;margin-top:24px}.logo{width:76px;height:76px;margin:0 auto 8px;display:grid;place-items:center;font-size:38px;border-radius:24px;background:linear-gradient(135deg,var(--a),var(--b))}
+.tabs{display:flex;gap:6px;background:#0004;padding:5px;border-radius:20px;margin:12px 0}
+.tabs button{margin:0;min-height:44px;background:none}.tabs [aria-pressed=true]{background:#ffffff26}
+button.link{background:none;color:var(--mute);min-height:40px}
+a{display:block;text-align:center;color:#fff;background:linear-gradient(120deg,var(--a),var(--b));padding:12px;border-radius:14px;text-decoration:none}
+#chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:10px}
+#chips button{margin:0;min-height:76px;padding:8px;font-size:.8rem;background:var(--glass);border:1px solid var(--line)}
+#chips button[aria-pressed=true]{background:linear-gradient(135deg,var(--a),var(--b))}
+[hidden]{display:none!important}
+#msg:not(:empty){position:fixed;z-index:9;bottom:16px;inset-inline:16px;background:#be123c;color:#fff;padding:14px;border-radius:16px;text-align:center}
+</style></head>
+<body><main>
+<h1>لوحة مالك المنصة</h1><p id="msg" role="status"></p>
+<section id="guest" class="glass auth">
+  <div class="logo">🎓</div><h2>دخول المالك</h2>
+  <input id="email" type="email" placeholder="البريد الإلكتروني">
+  <input id="pass" type="password" placeholder="كلمة السر">
+  <button id="login">دخول</button>
+</section>
+<section id="home" hidden>
+  <p id="totals" class="glass"></p>
+  <div class="glass"><h3>الأقسام</h3>
+    <input id="dname" placeholder="اسم القسم"><button id="addDept">إضافة قسم</button><div id="depts"></div></div>
+  <div class="glass"><h3>المسؤولين</h3>
+    <input id="memail" type="email" placeholder="بريد حساب مسجل"><select id="mdept" aria-label="القسم"></select>
+    <input id="mcode" placeholder="كود الإحالة مثل HISTORY10"><button id="addMgr">تعيين مسؤول</button><div id="mgrs"></div></div>
+  <div class="glass"><h3>تسجيل اشتراك مدفوع</h3>
+    <input id="semail" type="email" placeholder="بريد الطالب"><input id="sref" placeholder="رقم عملية الدفع">
+    <input id="scode" placeholder="كود الإحالة (اختياري)"><button id="addSub">تسجيل</button><div id="subs"></div></div>
+  <button id="out">خروج</button>
+</section>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import * as A from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import * as F from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+// نفس بيانات index.html
+const app = initializeApp({ apiKey:"AIzaSyA3mSWBgVepGIcBv9kqLxsk9osYE59Xamo", authDomain:"next-step-c37e8.firebaseapp.com", projectId:"next-step-c37e8", storageBucket:"next-step-c37e8.firebasestorage.app", messagingSenderId:"539429445794", appId:"1:539429445794:web:5b2b503d352ff3ed2877fb" });
+window.ready = true;
+const auth = A.getAuth(app), db = F.getFirestore(app);
+const $ = id => document.getElementById(id), v = id => $(id).value.trim();
+let managers = [];
+const el = (tag, text = '', props = {}) => Object.assign(document.createElement(tag), props, { textContent: text });
+const col = n => F.collection(db, n);
+const ERR = {'auth/invalid-credential':'البريد أو كلمة السر غلط','auth/email-already-in-use':'البريد ده متسجل، اضغط دخول','auth/weak-password':'كلمة السر 6 حروف على الأقل','auth/invalid-email':'اكتب بريد صحيح','auth/missing-password':'اكتب كلمة السر','auth/operation-not-allowed':'فعّل Email/Password من Authentication','auth/configuration-not-found':'فعّل Authentication من Firebase','auth/network-request-failed':'مشكلة في الإنترنت','permission-denied':'الصلاحية مرفوضة: اتأكد إنك نشرت القواعد','not-found':'أنشئ قاعدة Firestore الأول','unavailable':'تعذر الاتصال بقاعدة البيانات'};
+const run = async (fn, ok = '') => { try { await fn(); $('msg').textContent = ok; } catch (e) { console.error(e); $('msg').textContent = ERR[e.code] || 'حصل خطأ: ' + (e.code || e.message); } };
+const byEmail = async id => {
+  const s = await F.getDocs(F.query(col('users'), F.where('email', '==', v(id).toLowerCase())));
+  if (s.empty) throw new Error('مفيش حساب بالبريد ده');
+  return s.docs[0];
+};
+const row = (text, label, fn) => {
+  const p = el('p', text);
+  p.append(el('button', label, { onclick: () => confirm('تأكيد؟') && run(async () => { await fn(); await load(); }, 'تم') }));
+  return p;
+};
+
+$('login').onclick = () => run(() => A.signInWithEmailAndPassword(auth, v('email'), $('pass').value));
+$('out').onclick = () => A.signOut(auth).then(() => location.reload());
+
+A.onAuthStateChanged(auth, u => {
+  $('guest').hidden = !!u; $('home').hidden = true;
+  if (!u) return;
+  $('msg').textContent = 'جاري التأكد من صلاحيتك…';
+  run(async () => {
+    let snap;
+    try {
+      snap = await F.getDoc(F.doc(db, 'owners', u.uid));
+    } catch (e) {
+      if (e.code === 'permission-denied') throw new Error('القواعد بتمنع قراءة owners/' + u.uid + '. لازم يكون في القواعد: allow read: if request.auth.uid == uid على /owners/{uid}.');
+      throw e;
+    }
+    if (!snap.exists()) {
+      $('msg').textContent = 'الحساب ده مش مالك. عشان تبقى مالك، اعمل مستند owners/' + u.uid + ' في Firestore (أي حقل، مثلاً role: "owner")، وبعدها ادخل تاني. الـ uid: ' + u.uid;
+      setTimeout(() => { A.signOut(auth).catch(() => {}); }, 2500);
+      return;
+    }
+    $('msg').textContent = '';
+    $('home').hidden = false;
+    await load();
+  });
+});
+
+async function load() {
+  let d, u, s;
+  try {
+    [d, u, s] = await Promise.all(['departments', 'users', 'subs'].map(n => F.getDocs(col(n))));
+  } catch (e) {
+    if (e.code === 'permission-denied') throw new Error('القواعد بتمنع قراءة users أو subs أو departments. المالك لازم يبقى عنده صلاحية قراءة المجموعات دي.');
+    throw e;
+  }
+  managers = u.docs.filter(x => x.data().role === 'manager');
+  const names = Object.fromEntries(d.docs.map(x => [x.id, x.data().name]));
+  $('totals').textContent = `المستخدمين: ${u.size} | الأقسام: ${d.size} | المسؤولين: ${managers.length} | الاشتراكات: ${s.size}`;
+  $('mdept').replaceChildren(...d.docs.map(x => new Option(x.data().name, x.id)));
+  $('depts').replaceChildren(...d.docs.map(x => row(x.data().name, 'حذف القسم', () => F.deleteDoc(x.ref))));
+  $('mgrs').replaceChildren(...managers.map(x => {
+    const m = x.data(), n = s.docs.filter(y => y.data().managerId === x.id).length;
+    return row(`${m.name} | ${names[m.departmentId] || 'قسم محذوف'} | ${m.code} | ${n} اشتراك | ${Math.floor(n / 5)} شهر مجاني`,
+      'إيقاف المسؤول', () => F.updateDoc(x.ref, { role: 'student', departmentId: F.deleteField(), code: F.deleteField() }));
+  }));
+  $('subs').replaceChildren(...s.docs.map(x => row(`${x.data().email} | ${x.id} | ${x.data().month}`,
+    'استرداد وإلغاء', () => F.deleteDoc(x.ref))));
+}
+
+$('addDept').onclick = () => run(async () => {
+  if (!v('dname')) throw new Error('اكتب اسم القسم');
+  await F.addDoc(col('departments'), { name: v('dname') });
+  $('dname').value = ''; await load();
+}, 'تمت الإضافة');
+
+$('addMgr').onclick = () => run(async () => {
+  const code = v('mcode').toUpperCase();
+  if (!$('mdept').value || !code) throw new Error('اختار القسم واكتب الكود');
+  const user = await byEmail('memail');
+  if (!user.data().email) throw new Error('الحساب ده مالوش بريد مسجل في users');
+  if (managers.some(m => m.data().code === code && m.id !== user.id)) throw new Error('الكود مستخدم');
+  await F.updateDoc(user.ref, { role: 'manager', departmentId: $('mdept').value, code });
+  await load();
+}, 'تم تعيين المسؤول');
+
+$('addSub').onclick = () => run(async () => {
+  const ref = v('sref'), code = v('scode').toUpperCase();
+  if (!ref || ref.includes('/')) throw new Error('اكتب رقم عملية صحيح');
+  const student = await byEmail('semail');
+  const manager = managers.find(m => m.data().code === code);
+  if (code && !manager) throw new Error('الكود غير موجود');
+  if (manager?.id === student.id) throw new Error('المسؤول مايستخدمش كوده لنفسه');
+  // لو رقم العملية متسجل قبل كده القواعد هترفض
+  await F.setDoc(F.doc(db, 'subs', ref), { uid: student.id, email: student.data().email,
+    managerId: manager?.id || '', month: new Date().toISOString().slice(0, 7), createdAt: F.serverTimestamp() });
+  $('sref').value = ''; await load();
+}, 'تم تسجيل الاشتراك');
+</script><script>setTimeout(function(){if(!window.ready)document.getElementById('msg').textContent='التطبيق ماحملش Firebase. ارفعه على استضافة وافتحه من Chrome مع إنترنت، مش من معاينة الملف.'},6000)</script>
+</body></html>
