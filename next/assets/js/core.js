@@ -14,7 +14,7 @@ export const FB = {
 };
 export const PROJECT_ID = FB.projectId;
 // Worker URL baked in so the assistant works before an owner edits settings.
-export const AI_URL_FALLBACK = "";
+export const AI_URL_FALLBACK = "https://arts-menoufia-ai.a86732309.workers.dev";
 export const app = initializeApp(FB);
 export const auth = A.getAuth(app);
 export { A, F };
