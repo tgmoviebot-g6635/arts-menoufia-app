@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#b3122b">
+<title>لوحة مسؤول القسم</title>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<style>
+/* Arts Menoufia — design system
+   Glass look with a light footprint: blur only on fixed chrome (header/nav/sheet),
+   flat translucent cards elsewhere. No images, no icon font, no webfont blocking. */
+:root{
+  color-scheme:light;
+  --bg:#f4f5f7; --ink:#141519; --muted:#6a6c76;
+  --card:rgba(255,255,255,.66); --card-2:rgba(255,255,255,.9);
+  --stroke:rgba(255,255,255,.75); --line:rgba(20,21,25,.08);
+  --brand:#b3122b; --brand-2:#7d0d1e; --brand-ink:#fff;
+  --ok:#0f7a4d; --warn:#9a6400; --err:#b3122b;
+  --shadow:0 6px 20px rgba(18,20,28,.07); --shadow-lg:0 18px 40px rgba(18,20,28,.14);
+  --r:20px; --r-lg:26px; --pad:16px; --max:560px;
+  --font:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#0b0c10; --ink:#f2f3f7; --muted:#a0a3ad;
+  --card:rgba(255,255,255,.055); --card-2:rgba(255,255,255,.1);
+  --stroke:rgba(255,255,255,.09); --line:rgba(255,255,255,.08);
+  --brand:#e11d3c; --brand-2:#9c1226;
+  --shadow:0 6px 20px rgba(0,0,0,.35); --shadow-lg:0 18px 40px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--font);color:var(--ink);background:var(--bg);
+  background-image:
+    radial-gradient(24rem 24rem at 100% -4%,rgba(179,18,43,.16),transparent 70%),
+    radial-gradient(22rem 22rem at -10% 40%,rgba(120,90,255,.12),transparent 70%),
+    radial-gradient(20rem 20rem at 90% 100%,rgba(0,140,160,.10),transparent 70%);
+  background-attachment:fixed;
+  min-height:100dvh;-webkit-text-size-adjust:100%;
+}
+a{color:var(--brand);text-decoration:none}
+h1,h2,h3,h4{margin:0 0 6px;line-height:1.35}
+h1{font-size:1.15rem;font-weight:800}h2{font-size:1.02rem;font-weight:800}h3{font-size:.95rem;font-weight:700}
+p,li{line-height:1.7;margin:4px 0}
+small,.small{font-size:.78rem;color:var(--muted);line-height:1.6}
+[hidden]{display:none!important}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--pad) 120px}
+
+/* chrome */
+header.app{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+  padding:10px 14px;margin:0 auto;max-width:var(--max);
+  background:var(--card-2);border-bottom:1px solid var(--stroke);
+  backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);
+}
+header.app .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:.98rem}
+header.app .brand .mark{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;
+  background:linear-gradient(150deg,var(--brand),var(--brand-2));color:#fff;font-size:.9rem}
+header.app .grow{flex:1}
+.icon-btn{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;display:grid;place-items:center;
+  background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:1rem;cursor:pointer}
+.icon-btn:active{transform:scale(.96)}
+
+nav.tabs{
+  position:fixed;z-index:20;bottom:calc(8px + env(safe-area-inset-bottom));inset-inline:8px;max-width:calc(var(--max) - 16px);margin:0 auto;
+  display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px;border-radius:26px;
+  background:var(--card-2);border:1px solid var(--stroke);box-shadow:var(--shadow-lg);
+  backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);
+}
+nav.tabs button{background:none;border:0;color:var(--muted);font:inherit;font-size:.66rem;font-weight:600;
+  padding:7px 0;border-radius:18px;display:grid;justify-items:center;gap:3px;cursor:pointer;min-height:52px}
+nav.tabs button .ic{font-size:1.15rem;line-height:1}
+nav.tabs button[aria-current=page]{color:var(--brand);background:color-mix(in srgb,var(--brand) 10%,transparent)}
+
+/* surfaces */
+.card{background:var(--card);border:1px solid var(--stroke);border-radius:var(--r-lg);padding:16px;margin:12px 0;box-shadow:var(--shadow)}
+.card.tight{padding:12px 14px;border-radius:var(--r)}
+.card.hero{background:linear-gradient(150deg,color-mix(in srgb,var(--brand) 14%,var(--card)),var(--card));backdrop-filter:blur(12px)}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:18px 4px 4px}
+.section-head h2{font-size:.95rem}
+.section-head a,.section-head button{font-size:.8rem;font-weight:700;background:none;border:0;color:var(--brand);cursor:pointer;padding:4px}
+
+/* controls */
+input,select,textarea,button{font:inherit;font-size:.92rem}
+input,select,textarea{
+  width:100%;min-height:48px;padding:11px 14px;margin:6px 0;color:var(--ink);
+  background:var(--card);border:1px solid var(--line);border-radius:14px;outline:none;
+}
+textarea{min-height:92px;border-radius:16px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:color-mix(in srgb,var(--brand) 55%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 14%,transparent)}
+::placeholder{color:var(--muted)}
+option{background:var(--bg);color:var(--ink)}
+label.field{display:block;margin:8px 0 2px}
+label.field>span{display:block;font-size:.78rem;font-weight:700;color:var(--muted);margin:0 4px 2px}
+button.btn{
+  width:100%;min-height:48px;padding:11px 16px;border:0;border-radius:14px;cursor:pointer;font-weight:700;
+  background:linear-gradient(150deg,var(--brand),var(--brand-2));color:var(--brand-ink);
+  box-shadow:0 6px 16px color-mix(in srgb,var(--brand) 26%,transparent);
+}
+button.btn:active{transform:translateY(1px)}
+button.btn[disabled]{opacity:.55;cursor:default;box-shadow:none}
+button.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+button.danger{background:linear-gradient(150deg,#c2183a,#8b0f26)}
+button.mini{width:auto;min-height:34px;padding:5px 12px;border-radius:10px;font-size:.78rem;font-weight:700;
+  background:var(--card);border:1px solid var(--line);color:var(--ink);cursor:pointer;box-shadow:none}
+button.mini.brand{background:var(--brand);color:#fff;border-color:transparent}
+.row{display:flex;gap:10px;align-items:center}
+.row.wrap-row{flex-wrap:wrap}
+.row>*{min-width:0}
+.grow{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+
+/* segmented control */
+.seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:0 0 auto;background:none;border:0;color:var(--muted);font-weight:700;font-size:.8rem;padding:8px 12px;border-radius:11px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--brand);color:#fff}
+
+/* chips / badges */
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:.72rem;font-weight:700;
+  background:color-mix(in srgb,var(--brand) 10%,transparent);color:var(--brand)}
+.chip.muted{background:var(--card-2);color:var(--muted)}
+.chip.ok{background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--ok)}
+.chip.warn{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
+.chip.row-chip{background:var(--card-2);color:var(--muted);border:1px solid var(--line)}
+
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{display:grid;justify-items:center;gap:6px;padding:14px 8px;border-radius:20px;background:var(--card);
+  border:1px solid var(--stroke);box-shadow:var(--shadow);cursor:pointer;font-size:.72rem;font-weight:700;color:var(--ink);text-align:center}
+.tile .ic{font-size:1.4rem;line-height:1}
+.tile:active{transform:scale(.97)}
+
+/* list items */
+.item{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:18px;background:var(--card);
+  border:1px solid var(--stroke);margin:8px 0;box-shadow:var(--shadow)}
+.item .ic{width:42px;height:42px;flex:0 0 42px;border-radius:14px;display:grid;place-items:center;font-size:1.1rem;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--brand) 18%,transparent),transparent)}
+.item .body{flex:1;min-width:0}
+.item h3{font-size:.9rem;margin:0 0 2px;overflow-wrap:anywhere}
+.item p{margin:0;font-size:.8rem;color:var(--muted);overflow-wrap:anywhere}
+.item .tail{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+
+/* states */
+.skel{height:74px;border-radius:18px;margin:8px 0;background:linear-gradient(100deg,var(--card) 30%,var(--card-2) 50%,var(--card) 70%);
+  background-size:220% 100%;animation:sk 1.1s linear infinite}
+@keyframes sk{to{background-position:-120% 0}}
+.state{text-align:center;padding:26px 14px;color:var(--muted);font-size:.85rem}
+.state .ic{font-size:1.8rem;display:block;margin-bottom:6px;opacity:.8}
+.state button{margin-top:10px}
+
+/* toast + sheet */
+#toasts{position:fixed;z-index:60;bottom:calc(78px + env(safe-area-inset-bottom));inset-inline:12px;max-width:var(--max);margin:0 auto;
+  display:grid;gap:8px;pointer-events:none}
+.toast{padding:12px 14px;border-radius:16px;background:#15161b;color:#fff;font-size:.84rem;box-shadow:var(--shadow-lg);
+  animation:tin .18s ease-out;border:1px solid rgba(255,255,255,.14)}
+.toast.err{background:#8b0f26}
+.toast.ok{background:#0f5c3c}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+dialog.sheet{border:0;padding:0;border-radius:24px;max-width:calc(var(--max) - 24px);width:100%;background:var(--card-2);color:var(--ink);
+  box-shadow:var(--shadow-lg);backdrop-filter:blur(18px)}
+dialog.sheet::backdrop{background:rgba(8,9,12,.42)}
+dialog.sheet .inner{padding:18px}
+dialog.sheet h3{margin-bottom:8px}
+
+/* misc */
+.divider{height:1px;background:var(--line);margin:12px 0}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.8rem;letter-spacing:.5px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:.84rem}
+.kv:last-child{border-bottom:0}
+.kv b{font-weight:800}
+.stat{padding:12px;border-radius:18px;background:var(--card);border:1px solid var(--stroke);text-align:center}
+.stat .n{font-size:1.3rem;font-weight:800;display:block}
+.stat .l{font-size:.7rem;color:var(--muted)}
+.chat{display:grid;gap:10px;padding-bottom:8px}
+.bubble{max-width:88%;padding:11px 14px;border-radius:18px;font-size:.88rem;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:var(--shadow)}
+.bubble.me{margin-inline-start:auto;background:linear-gradient(150deg,var(--brand),var(--brand-2));color:#fff;border-bottom-inline-end:6px}
+.bubble.ai{background:var(--card);border:1px solid var(--stroke)}
+.bubble.err{background:color-mix(in srgb,var(--err) 12%,var(--card));color:var(--err)}
+.composer{position:sticky;bottom:78px;background:var(--card-2);border:1px solid var(--stroke);border-radius:20px;padding:8px;
+  display:flex;gap:8px;align-items:flex-end;backdrop-filter:blur(12px)}
+.composer textarea{margin:0;min-height:44px;max-height:120px;border:0;background:transparent;padding:10px}
+.composer button{width:auto;min-width:52px;min-height:44px;border-radius:14px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:360px){.tiles{grid-template-columns:1fr 1fr}}
+
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" media="print" onload="this.media='all'">
+</head>
+<body>
+<header class="app" id="appbar" hidden>
+  <div class="brand"><span class="mark">م</span><span>لوحة مسؤول القسم</span></div>
+  <div class="grow"></div>
+  <a class="icon-btn" href="index.html" aria-label="التطبيق">🏠</a>
+  <button class="icon-btn" id="btnTheme" aria-label="الوضع الليلي">🌙</button>
+</header>
+<main class="wrap" id="view"><div class="skel"></div><div class="skel"></div></main>
+<script type="module">
+import{initializeApp as he}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";import*as k from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";import*as c from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";var Z={apiKey:"AIzaSyAtfv7LhAgoA44MDe9mqi3k7sb936XTSng",authDomain:"arts-menoufia.firebaseapp.com",projectId:"arts-menoufia",storageBucket:"arts-menoufia.firebasestorage.app",messagingSenderId:"933092673192",appId:"1:933092673192:web:4565090b87033b045a649d"},Ae=Z.projectId,B=he(Z),C=k.getAuth(B);var M;try{M=c.initializeFirestore(B,{localCache:c.persistentLocalCache({tabManager:c.persistentMultipleTabManager()})})}catch{M=c.getFirestore(B)}var G=M,j=(e,a=document)=>a.querySelector(e);function t(e,a={},...n){let o=document.createElement(e);for(let[r,l]of Object.entries(a||{}))l==null||l===!1||(r==="class"?o.className=l:r==="text"?o.textContent=l:r==="html"?o.innerHTML=l:r==="dataset"?Object.assign(o.dataset,l):r.startsWith("on")&&typeof l=="function"?o.addEventListener(r.slice(2),l):l===!0?o.setAttribute(r,""):o.setAttribute(r,l));for(let r of n.flat())r!=null&&r!==!1&&o.append(r.nodeType?r:String(r));return o}var h=e=>{for(;e&&e.firstChild;)e.removeChild(e.firstChild);return e};function H(e,a){return t("label",{class:"field"},t("span",{text:e}),a)}function R(e,a,n={}){let o=t("select",n);for(let r of e)o.append(t("option",{value:r.value,text:r.label,selected:String(r.value)===String(a)}));return a!=null&&(o.value=a),o}var q=(e=3)=>t("div",{},...Array.from({length:e},()=>t("div",{class:"skel"}))),J=(e,a="\u{1F5C2}\uFE0F",n)=>t("div",{class:"state"},t("span",{class:"ic",text:a}),e,n||""),L=(e,a)=>t("div",{class:"state"},t("span",{class:"ic",text:"\u26A0\uFE0F"}),D(e),a?t("button",{class:"mini brand",text:"\u062D\u0627\u0648\u0644 \u062A\u0627\u0646\u064A",onclick:a}):""),z={"auth/invalid-credential":"\u0627\u0644\u0628\u0631\u064A\u062F \u0623\u0648 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u063A\u064A\u0631 \u0635\u062D\u064A\u062D\u0629","auth/wrong-password":"\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u063A\u064A\u0631 \u0635\u062D\u064A\u062D\u0629","auth/user-not-found":"\u0645\u0641\u064A\u0634 \u062D\u0633\u0627\u0628 \u0628\u0627\u0644\u0628\u0631\u064A\u062F \u062F\u0647","auth/email-already-in-use":"\u0627\u0644\u0628\u0631\u064A\u062F \u062F\u0647 \u0645\u062A\u0633\u062C\u0644 \u0628\u0627\u0644\u0641\u0639\u0644\u060C \u062C\u0631\u0651\u0628 \u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644","auth/weak-password":"\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 6 \u062D\u0631\u0648\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644","auth/invalid-email":"\u0627\u0643\u062A\u0628 \u0628\u0631\u064A\u062F \u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A \u0635\u062D\u064A\u062D","auth/missing-password":"\u0627\u0643\u062A\u0628 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631","auth/too-many-requests":"\u0645\u062D\u0627\u0648\u0644\u0627\u062A \u0643\u062A\u064A\u0631\u060C \u0627\u0633\u062A\u0646\u0649 \u0634\u0648\u064A\u0629 \u0648\u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A","auth/network-request-failed":"\u0645\u0634\u0643\u0644\u0629 \u0641\u064A \u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0628\u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A","auth/operation-not-allowed":"\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0628\u0627\u0644\u0628\u0631\u064A\u062F \u0645\u0634 \u0645\u0641\u0639\u0651\u0644 \u0641\u064A Firebase","permission-denied":"\u0627\u0644\u0635\u0644\u0627\u062D\u064A\u0629 \u0645\u0631\u0641\u0648\u0636\u0629: \u0627\u0644\u062D\u0633\u0627\u0628 \u062F\u0647 \u0645\u0634 \u0645\u0633\u0645\u0648\u062D \u0644\u0647 \u0628\u0627\u0644\u0625\u062C\u0631\u0627\u0621 \u062F\u0647",unavailable:"\u062A\u0639\u0630\u0631 \u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0628\u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A\u060C \u0627\u062A\u0623\u0643\u062F \u0645\u0646 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A","failed-precondition":"\u0645\u062D\u062A\u0627\u062C \u0641\u0647\u0631\u0633 (index) \u0641\u064A Firestore. \u0627\u0641\u062A\u062D Console \u0648\u0634\u063A\u0651\u0644 \u0627\u0644\u0640 index \u0627\u0644\u0645\u0637\u0644\u0648\u0628","not-found":"\u0627\u0644\u0639\u0646\u0635\u0631 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F","resource-exhausted":"\u0636\u063A\u0637 \u0639\u0644\u0649 \u0627\u0644\u0642\u0627\u0639\u062F\u0629\u060C \u062C\u0631\u0651\u0628 \u0628\u0639\u062F \u0644\u062D\u0638\u0627\u062A",unauthenticated:"\u0644\u0627\u0632\u0645 \u062A\u0633\u062C\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0627\u0644\u0623\u0648\u0644"};function D(e){if(!e)return"\u062D\u0635\u0644 \u062E\u0637\u0623 \u063A\u064A\u0631 \u0645\u062A\u0648\u0642\u0639";let a=e.code||"";return z[a]?z[a]:e.message&&!/^Firebase:|^Missing or insufficient/.test(e.message)?e.message:a?"\u062D\u0635\u0644 \u062E\u0637\u0623 ("+a+")":"\u062D\u0635\u0644 \u062E\u0637\u0623\u060C \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A"}var N;function b(e,a=""){N||(N=t("div",{id:"toasts"}),document.body.append(N));let n=t("div",{class:"toast "+a,text:e});N.append(n),setTimeout(()=>{n.style.opacity="0",n.style.transition="opacity .3s"},3200),setTimeout(()=>n.remove(),3700)}function V(e,a,{okText:n="\u062A\u0645\u0627\u0645",cancelText:o="\u0625\u0644\u063A\u0627\u0621",onOk:r,danger:l}={}){let i=t("dialog",{class:"sheet"}),s=u=>(i.close(),i.remove(),u),p=t("div",{class:"inner"},t("h3",{text:e}),a),d=t("div",{class:"row",style:"margin-top:12px"});return o&&d.append(t("button",{class:"btn ghost",text:o,onclick:()=>s(!1)})),n&&d.append(t("button",{class:"btn"+(l?" danger":""),text:n,onclick:async()=>{try{r&&await r(),s(!0)}catch(u){b(D(u),"err")}}})),p.append(d),i.append(p),document.body.append(i),i.showModal(),i}var W=(e,a="\u062A\u0623\u0643\u064A\u062F")=>new Promise(n=>{let o=t("dialog",{class:"sheet"}),r=l=>{o.close(),o.remove(),n(l)};o.append(t("div",{class:"inner"},t("h3",{text:"\u062A\u0623\u0643\u064A\u062F"}),t("p",{text:e}),t("div",{class:"row",style:"margin-top:12px"},t("button",{class:"btn ghost",text:"\u0625\u0644\u063A\u0627\u0621",onclick:()=>r(!1)}),t("button",{class:"btn danger",text:a,onclick:()=>r(!0)})))),document.body.append(o),o.showModal()}),$="Africa/Cairo",y=e=>e?typeof e=="number"?e:typeof e.toMillis=="function"?e.toMillis():e.seconds?e.seconds*1e3:0:0,be=new Intl.DateTimeFormat("ar-EG",{day:"numeric",month:"long",year:"numeric",timeZone:$}),xe=new Intl.DateTimeFormat("ar-EG",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit",timeZone:$}),Se=new Intl.DateTimeFormat("ar-EG",{hour:"numeric",minute:"2-digit",timeZone:$}),Fe=new Intl.RelativeTimeFormat("ar",{numeric:"auto"}),Y=e=>y(e)?be.format(new Date(y(e))):"\u2014",X=e=>y(e)?xe.format(new Date(y(e))):"\u2014";var v=e=>e===0||e?Number(e).toLocaleString("ar-EG"):"\u0660";function O(e){let a=String(e||"").trim();if(!a)return{valid:!1,error:"\u0645\u0641\u064A\u0634 \u0631\u0627\u0628\u0637"};if(!/^https:\/\//i.test(a))return{valid:!1,error:"\u0627\u0644\u0631\u0627\u0628\u0637 \u0644\u0627\u0632\u0645 \u064A\u0628\u062F\u0623 \u0628\u0640 https"};if(a.length>2048)return{valid:!1,error:"\u0627\u0644\u0631\u0627\u0628\u0637 \u0637\u0648\u064A\u0644 \u062C\u062F\u064B\u0627"};let n;try{n=new URL(a)}catch{return{valid:!1,error:"\u0627\u0644\u0631\u0627\u0628\u0637 \u063A\u064A\u0631 \u0635\u062D\u064A\u062D"}}if(!n.hostname.includes("."))return{valid:!1,error:"\u0627\u0644\u0631\u0627\u0628\u0637 \u063A\u064A\u0631 \u0635\u062D\u064A\u062D"};let o=n.hostname.replace(/^www\./,""),r="web",l=a,i=a,s=n.pathname.match(/\/file\/d\/([\w-]{10,})/),p=n.searchParams.get("id"),d=s?s[1]:/drive\.google\.com$/.test(o)&&p?p:null;return o==="drive.google.com"||o==="docs.google.com"?d?(r="drive",l=`https://drive.google.com/file/d/${d}/preview`,i=`https://drive.google.com/uc?export=download&id=${d}`):/\/document\/d\//.test(n.pathname)?(r="docs",l=a):r="drive-folder":/\.pdf($|\?)/i.test(a)&&(r="pdf"),{valid:!0,kind:r,href:a,preview:l,download:i,host:o}}var Q={drive:"\u062F\u0631\u0627\u064A\u0641",pdf:"PDF",docs:"\u0645\u0633\u062A\u0646\u062F",web:"\u0631\u0627\u0628\u0637","drive-folder":"\u0645\u062C\u0644\u062F \u062F\u0631\u0627\u064A\u0641"},F=()=>c.serverTimestamp(),T=e=>c.collection(G,e),A=(e,a)=>c.doc(G,e,a);async function I(e,{where:a=[],orderBy:n,dir:o="desc",limit:r=200}={}){let l=[T(e),...a.map(s=>c.where(...s))];return n&&l.push(c.orderBy(n,o)),l.push(c.limit(r)),(await c.getDocs(c.query(...l))).docs.map(s=>({id:s.id,...s.data()}))}async function _(e,a=[]){let n=c.query(T(e),...a.map(r=>c.where(...r)));return(await c.getCountFromServer(n)).data().count}var K="am_cache_v1",w=(()=>{try{return JSON.parse(sessionStorage.getItem(K)||"{}")}catch{return{}}})();function ee(e,a,n){let o=w[e];return o&&Date.now()-o.at<a?Promise.resolve(o.v):n().then(r=>{w[e]={at:Date.now(),v:r};try{sessionStorage.setItem(K,JSON.stringify(w))}catch{}return r})}function te(e=""){for(let a of Object.keys(w))(!e||a.startsWith(e))&&delete w[a];try{sessionStorage.setItem(K,JSON.stringify(w))}catch{}}function ae(){let e=(()=>{try{return localStorage.getItem("am_theme")}catch{return null}})(),a=e?e==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.dataset.theme=a?"dark":"light"}function ne(){let e=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=e;try{localStorage.setItem("am_theme",e)}catch{}return e}function re(e,a,n){return c.onSnapshot(A("users",e),o=>a(o.exists()?{id:o.id,...o.data()}:null),o=>n&&n(o))}var ye=300*1e3,qe=600*1e3;function oe(e=!1){return e&&te("depts"),ee("depts",ye,async()=>(await I("departments",{limit:60})).sort((n,o)=>(n.order??99)-(o.order??99)||String(n.name).localeCompare(String(o.name),"ar")))}var se=[{value:"1",label:"\u0627\u0644\u0641\u0631\u0642\u0629 \u0627\u0644\u0623\u0648\u0644\u0649"},{value:"2",label:"\u0627\u0644\u0641\u0631\u0642\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629"},{value:"3",label:"\u0627\u0644\u0641\u0631\u0642\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629"},{value:"4",label:"\u0627\u0644\u0641\u0631\u0642\u0629 \u0627\u0644\u0631\u0627\u0628\u0639\u0629"}],U=["\u0627\u0644\u0633\u0628\u062A","\u0627\u0644\u0623\u062D\u062F","\u0627\u0644\u0627\u062B\u0646\u064A\u0646","\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621","\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621","\u0627\u0644\u062E\u0645\u064A\u0633","\u0627\u0644\u062C\u0645\u0639\u0629"].map(e=>({value:e,label:e})),S={k:"level",label:"\u0627\u0644\u0641\u0631\u0642\u0629",type:"level"},P={k:"title",label:"\u0627\u0644\u0639\u0646\u0648\u0627\u0646",req:!0},f={files:{label:"\u0627\u0644\u0645\u0644\u0641\u0627\u062A",icon:"\u{1F4C4}",order:"createdAt",fields:[P,S,{k:"subjectName",label:"\u0627\u0644\u0645\u0627\u062F\u0629"},{k:"description",label:"\u0627\u0644\u0648\u0635\u0641",type:"textarea"},{k:"url",label:"\u0631\u0627\u0628\u0637 \u0627\u0644\u0645\u0644\u0641 (PDF \u0623\u0648 \u062F\u0631\u0627\u064A\u0641)",type:"url",req:!0}],title:e=>e.title,sub:e=>[e.subjectName,e.level&&"\u0627\u0644\u0641\u0631\u0642\u0629 "+e.level].filter(Boolean).join(" \xB7 "),link:!0},lectures:{label:"\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0627\u062A",icon:"\u{1F393}",order:"createdAt",fields:[P,S,{k:"subjectName",label:"\u0627\u0644\u0645\u0627\u062F\u0629"},{k:"description",label:"\u0627\u0644\u0648\u0635\u0641",type:"textarea"},{k:"url",label:"\u0631\u0627\u0628\u0637 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 (\u0627\u062E\u062A\u064A\u0627\u0631\u064A)",type:"url"}],title:e=>e.title,sub:e=>[e.subjectName,e.level&&"\u0627\u0644\u0641\u0631\u0642\u0629 "+e.level].filter(Boolean).join(" \xB7 "),link:!0},subjects:{label:"\u0627\u0644\u0645\u0648\u0627\u062F",icon:"\u{1F4DA}",order:"name",fields:[{k:"name",label:"\u0627\u0633\u0645 \u0627\u0644\u0645\u0627\u062F\u0629",req:!0},{k:"code",label:"\u0627\u0644\u0643\u0648\u062F"},S,{k:"description",label:"\u0648\u0635\u0641",type:"textarea"}],title:e=>e.name,sub:e=>[e.code,e.level&&"\u0627\u0644\u0641\u0631\u0642\u0629 "+e.level].filter(Boolean).join(" \xB7 ")},lecture_schedules:{label:"\u062C\u062F\u0648\u0644 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0627\u062A",icon:"\u{1F5D3}\uFE0F",order:"day",fields:[S,{k:"day",label:"\u0627\u0644\u064A\u0648\u0645",type:"select",options:U,req:!0},{k:"startTime",label:"\u0645\u0646",type:"time"},{k:"endTime",label:"\u0625\u0644\u0649",type:"time"},{k:"subjectName",label:"\u0627\u0644\u0645\u0627\u062F\u0629",req:!0},{k:"place",label:"\u0627\u0644\u0645\u0643\u0627\u0646"}],title:e=>e.subjectName,sub:e=>[e.day,e.startTime&&e.startTime+(e.endTime?" - "+e.endTime:""),e.place].filter(Boolean).join(" \xB7 ")},exam_schedules:{label:"\u062C\u062F\u0648\u0644 \u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646\u0627\u062A",icon:"\u{1F4DD}",order:"date",fields:[S,{k:"subjectName",label:"\u0627\u0644\u0645\u0627\u062F\u0629",req:!0},{k:"date",label:"\u0627\u0644\u062A\u0627\u0631\u064A\u062E",type:"date",req:!0},{k:"time",label:"\u0627\u0644\u0648\u0642\u062A",type:"time"},{k:"place",label:"\u0627\u0644\u0644\u062C\u0646\u0629/\u0627\u0644\u0645\u0643\u0627\u0646"},{k:"notes",label:"\u0645\u0644\u0627\u062D\u0638\u0627\u062A",type:"textarea"}],title:e=>e.subjectName,sub:e=>[e.date,e.time,e.place].filter(Boolean).join(" \xB7 ")},news:{label:"\u0627\u0644\u0623\u062E\u0628\u0627\u0631",icon:"\u{1F4F0}",order:"createdAt",fields:[{k:"title",label:"\u0627\u0644\u0639\u0646\u0648\u0627\u0646",req:!0},{k:"body",label:"\u0627\u0644\u062E\u0628\u0631",type:"textarea",req:!0},{k:"pinned",label:"\u062A\u062B\u0628\u064A\u062A \u0641\u064A \u0627\u0644\u0623\u0639\u0644\u0649",type:"check"}],title:e=>e.title,sub:e=>e.body,body:e=>e.body},activities:{label:"\u0627\u0644\u0623\u0646\u0634\u0637\u0629",icon:"\u{1F3AD}",order:"createdAt",fields:[P,{k:"body",label:"\u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644",type:"textarea"},{k:"date",label:"\u0627\u0644\u062A\u0627\u0631\u064A\u062E",type:"date"},{k:"place",label:"\u0627\u0644\u0645\u0643\u0627\u0646"}],title:e=>e.title,sub:e=>[e.date,e.place].filter(Boolean).join(" \xB7 "),body:e=>e.body},doctors:{label:"\u0627\u0644\u062F\u0643\u0627\u062A\u0631\u0629",icon:"\u{1F468}\u200D\u{1F3EB}",order:"name",fields:[{k:"name",label:"\u0627\u0644\u0627\u0633\u0645",req:!0},{k:"title",label:"\u0627\u0644\u062F\u0631\u062C\u0629 \u0627\u0644\u0639\u0644\u0645\u064A\u0629"},{k:"subjectName",label:"\u0627\u0644\u0645\u0627\u062F\u0629"},{k:"officeHours",label:"\u0627\u0644\u0633\u0627\u0639\u0627\u062A \u0627\u0644\u0645\u0643\u062A\u0628\u064A\u0629"},{k:"contact",label:"\u0648\u0633\u064A\u0644\u0629 \u062A\u0648\u0627\u0635\u0644"}],title:e=>e.name,sub:e=>[e.title,e.subjectName,e.officeHours].filter(Boolean).join(" \xB7 ")},books:{label:"\u0627\u0644\u0643\u062A\u0628",icon:"\u{1F4D6}",order:"createdAt",fields:[P,{k:"author",label:"\u0627\u0644\u0645\u0624\u0644\u0641"},S,{k:"url",label:"\u0631\u0627\u0628\u0637 \u0627\u0644\u0643\u062A\u0627\u0628",type:"url"}],title:e=>e.title,sub:e=>[e.author,e.level&&"\u0627\u0644\u0641\u0631\u0642\u0629 "+e.level].filter(Boolean).join(" \xB7 "),link:!0}};async function ie(e,a,n=120){let o=await I(e,{where:[["departmentId","==",a]],limit:n}),l=f[e]?.order;return l==="createdAt"?o.sort((i,s)=>y(s.createdAt)-y(i.createdAt)):l==="date"?o.sort((i,s)=>String(i.date||"").localeCompare(String(s.date||""))):l==="day"?o.sort((i,s)=>U.findIndex(p=>p.value===i.day)-U.findIndex(p=>p.value===s.day)):l==="name"&&o.sort((i,s)=>String(i.name||i.title||"").localeCompare(String(s.name||s.title||""),"ar")),o}async function le(e,a){let[n,o,r,l,i]=await Promise.all([_("users",[["departmentId","==",a]]).catch(()=>0),_("files",[["departmentId","==",a]]).catch(()=>0),_("subjects",[["departmentId","==",a]]).catch(()=>0),I("referral_conversions",{where:[["managerId","==",e]],limit:500}).catch(()=>[]),I("referral_codes",{where:[["managerId","==",e]],limit:1}).catch(()=>[])]),s={};for(let E of l)s[E.month||"\u2014"]=(s[E.month||"\u2014"]||0)+1;let p=await c.getDoc(A("rewards",e)).catch(()=>null),d=p&&p.exists()?p.data():{},u=d.monthsEarned??Math.floor(l.length/5),g=d.monthsUsed??0;return{students:n,files:o,subjects:r,conversions:l.length,months:s,code:i[0]?.id||i[0]?.code||"",earned:u,used:g,remaining:Math.max(0,u-g)}}function ve(e,a){let n=a??"";if(e.type==="textarea")return t("textarea",{name:e.k,placeholder:e.label,value:n});if(e.type==="select")return R(e.options||[],n,{name:e.k});if(e.type==="level")return R([{value:"",label:"\u0643\u0644 \u0627\u0644\u0641\u0631\u0642"},...se],n,{name:e.k});if(e.type==="check")return t("input",{type:"checkbox",name:e.k,checked:!!a,style:"width:auto;min-height:auto;margin:0"});let o=e.type==="number"?"number":e.type==="url"?"url":e.type==="date"?"date":e.type==="time"?"time":"text";return t("input",{type:o,name:e.k,placeholder:e.label,value:n,inputmode:e.type==="number"?"numeric":null})}function ce(e,a={},n={}){let o=t("form",{class:"card",autocomplete:"off"}),r=e.fields||[];for(let i of r){let s=ve(i,a[i.k]);i.type==="check"?o.append(t("label",{class:"row",style:"margin:10px 4px;font-size:.85rem"},s,t("span",{text:i.label}))):o.append(H(i.label+(i.req?" *":""),s))}return{node:o,read:()=>{let i={};for(let s of r){let p=o.querySelector(`[name="${s.k}"]`),d=s.type==="check"?!!p.checked:p.value.trim();if(s.req&&!d)throw new Error("\u0627\u0645\u0644\u0623: "+s.label);if(s.type==="url"&&d){let u=O(d);if(!u.valid)throw new Error(u.error)}i[s.k]=d}return i}}}function we(e){let a=O(e.url),n=t("div",{class:"row wrap-row",style:"margin-top:8px"});return a.valid?(a.kind==="drive"?(n.append(t("a",{class:"mini brand",href:a.preview,target:"_blank",rel:"noopener",text:"\u0645\u0639\u0627\u064A\u0646\u0629"})),n.append(t("a",{class:"mini",href:a.href,target:"_blank",rel:"noopener",text:"\u0641\u062A\u062D \u0641\u064A \u062F\u0631\u0627\u064A\u0641"})),n.append(t("span",{class:"chip muted",text:"\u062F\u0631\u0627\u064A\u0641"}))):(n.append(t("a",{class:"mini brand",href:a.href,target:"_blank",rel:"noopener",text:a.kind==="pdf"?"\u0641\u062A\u062D PDF":"\u0641\u062A\u062D \u0627\u0644\u0631\u0627\u0628\u0637"})),n.append(t("span",{class:"chip muted",text:Q[a.kind]||a.host}))),n):(n.append(t("span",{class:"chip warn",text:"\u0627\u0644\u0631\u0627\u0628\u0637 \u063A\u064A\u0631 \u0645\u062A\u0627\u062D"})),n)}function de(e,a,{onEdit:n,onDelete:o}={}){let r=f[e]||{},l=r.title&&r.title(a)||a.title||a.name||"\u0628\u062F\u0648\u0646 \u0639\u0646\u0648\u0627\u0646",i=r.sub&&r.sub(a)||"",s=t("article",{class:"item"},t("div",{class:"ic",text:r.icon||"\u{1F4CC}"}),t("div",{class:"body"},t("h3",{text:l}),i?t("p",{text:i}):"",a.description?t("p",{text:a.description}):"",t("small",{text:"\u0623\u0636\u064A\u0641 "+X(a.createdAt)})));if(r.link&&a.url&&s.querySelector(".body").append(we(a)),n||o){let p=t("div",{class:"tail"});n&&p.append(t("button",{class:"mini",text:"\u062A\u0639\u062F\u064A\u0644",onclick:()=>n(a)})),o&&p.append(t("button",{class:"mini",text:"\u062D\u0630\u0641",onclick:()=>o(a)})),s.append(p)}return s}ae();var x=j("#view"),me=j("#appbar");j("#btnTheme").onclick=()=>ne();var m={user:null,me:null,depts:[],stats:null};k.onAuthStateChanged(C,e=>{if(m.user=e,!e)return ke();me.hidden=!1,re(e.uid,async a=>{if(m.me=a,!a||!["manager","owner"].includes(a.role))return pe();if(!a.departmentId)return pe("\u062D\u0633\u0627\u0628\u0643 \u0645\u0634 \u0645\u0631\u0628\u0648\u0637 \u0628\u0642\u0633\u0645. \u0643\u0644\u0651\u0645 \u0645\u0627\u0644\u0643 \u0627\u0644\u0645\u0646\u0635\u0629 \u064A\u062D\u062F\u062F \u0642\u0633\u0645\u0643.");try{m.depts=await oe()}catch{}fe()},a=>{h(x),x.append(L(a))})});function ke(){me.hidden=!0;let e=t("input",{type:"email",placeholder:"\u0627\u0644\u0628\u0631\u064A\u062F \u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A"}),a=t("input",{type:"password",placeholder:"\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631"}),n=t("button",{class:"btn",text:"\u062F\u062E\u0648\u0644"});n.onclick=async()=>{n.disabled=!0;try{await k.signInWithEmailAndPassword(C,e.value.trim(),a.value)}catch(o){b(D(o),"err")}finally{n.disabled=!1}},h(x),x.append(t("section",{class:"card hero",style:"margin-top:26px;text-align:center"},t("div",{style:"font-size:2.4rem"},"\u{1F5C2}\uFE0F"),t("h1",{text:"\u0644\u0648\u062D\u0629 \u0645\u0633\u0624\u0648\u0644 \u0627\u0644\u0642\u0633\u0645"}),t("p",{class:"small",text:"\u0644\u0625\u062F\u0627\u0631\u0629 \u0645\u062D\u062A\u0648\u0649 \u0642\u0633\u0645\u0643 \u0648\u0645\u062A\u0627\u0628\u0639\u0629 \u0627\u0634\u062A\u0631\u0627\u0643\u0627\u062A \u0643\u0648\u062F \u0627\u0644\u0625\u062D\u0627\u0644\u0629"})),t("div",{class:"card"},e,a,n,t("p",{class:"small",text:"\u0646\u0641\u0633 \u0628\u064A\u0627\u0646\u0627\u062A \u062F\u062E\u0648\u0644 \u0627\u0644\u062A\u0637\u0628\u064A\u0642."})))}function pe(e){h(x),x.append(t("div",{class:"card"},t("h2",{text:"\u0645\u0634 \u0645\u0633\u0645\u0648\u062D"}),t("p",{class:"small",text:e||"\u0627\u0644\u0635\u0641\u062D\u0629 \u062F\u064A \u0644\u0645\u0633\u0624\u0648\u0644\u064A \u0627\u0644\u0623\u0642\u0633\u0627\u0645 \u0641\u0642\u0637."}),t("button",{class:"btn ghost",text:"\u062E\u0631\u0648\u062C",onclick:()=>k.signOut(C)})))}async function fe(){h(x),x.append(q(3));let e=m.depts.find(r=>r.id===m.me.departmentId),a=t("div");a.append(t("section",{class:"card hero"},t("div",{class:"row"},t("span",{style:"font-size:2rem"},e?.icon||"\u{1F3DB}\uFE0F"),t("div",{class:"grow"},t("h1",{text:e?.name||"\u0642\u0633\u0645\u0643"}),t("p",{class:"small",text:m.me.name+" \xB7 \u0645\u0633\u0624\u0648\u0644 \u0627\u0644\u0642\u0633\u0645"})))));let n=t("div",{class:"card"},q(2));a.append(n);let o=t("div");a.append(o),h(x),x.append(a);try{m.stats=await le(m.user.uid,m.me.departmentId);let r=m.stats;h(n),n.append(t("h2",{text:"\u0645\u0644\u062E\u0635 \u0627\u0644\u0642\u0633\u0645"}));let l=t("div",{class:"grid3",style:"margin:10px 0"});for(let[i,s]of[[r.students,"\u0637\u0627\u0644\u0628"],[r.files,"\u0645\u0644\u0641"],[r.subjects,"\u0645\u0627\u062F\u0629"]])l.append(t("div",{class:"stat"},t("span",{class:"n",text:v(i)}),t("span",{class:"l",text:s})));if(n.append(l),n.append(t("div",{class:"kv"},t("span",{text:"\u0627\u0634\u062A\u0631\u0627\u0643\u0627\u062A \u0646\u0627\u062C\u062D\u0629 \u0628\u0643\u0648\u062F\u0643"}),t("b",{text:v(r.conversions)}))),n.append(t("div",{class:"kv"},t("span",{text:"\u0634\u0647\u0648\u0631 \u0645\u0643\u062A\u0633\u0628\u0629"}),t("b",{text:v(r.earned)}))),n.append(t("div",{class:"kv"},t("span",{text:"\u0634\u0647\u0648\u0631 \u0645\u0633\u062A\u062E\u062F\u0645\u0629"}),t("b",{text:v(r.used)}))),n.append(t("div",{class:"kv"},t("span",{text:"\u0634\u0647\u0648\u0631 \u0645\u062A\u0628\u0642\u064A\u0629"}),t("b",{text:v(r.remaining)}))),n.append(t("div",{class:"kv"},t("span",{text:"\u0627\u0634\u062A\u0631\u0627\u0643 AI \u064A\u0646\u062A\u0647\u064A"}),t("b",{text:y(m.me.aiExpiry)>Date.now()?Y(m.me.aiExpiry):"\u063A\u064A\u0631 \u0645\u0634\u062A\u0631\u0643"}))),r.code){let i=t("div",{class:"card tight",style:"margin-top:10px"},t("div",{class:"row"},t("span",{class:"small",text:"\u0643\u0648\u062F \u0627\u0644\u0625\u062D\u0627\u0644\u0629"}),t("span",{class:"grow"}),t("b",{class:"mono",text:r.code})),t("button",{class:"mini",text:"\u0646\u0633\u062E \u0627\u0644\u0643\u0648\u062F",onclick:()=>{navigator.clipboard?.writeText(r.code),b("\u0627\u062A\u0646\u0633\u062E","ok")}}),t("p",{class:"small",text:"\u0643\u0644 \u0665 \u0627\u0634\u062A\u0631\u0627\u0643\u0627\u062A \u0645\u062F\u0641\u0648\u0639\u0629 \u0628\u0627\u0644\u0643\u0648\u062F = \u0634\u0647\u0631 \u0645\u062C\u0627\u0646\u064A. \u0627\u0644\u0645\u0643\u0627\u0641\u0622\u062A \u062A\u0631\u0627\u0643\u0645\u064A\u0629."}));n.append(i)}if(Object.keys(r.months).length){let i=t("div",{style:"margin-top:10px"},t("h3",{text:"\u0627\u0644\u0633\u062C\u0644 \u0627\u0644\u0634\u0647\u0631\u064A"}));for(let[s,p]of Object.entries(r.months).sort().reverse())i.append(t("div",{class:"kv"},t("span",{text:s}),t("b",{text:v(p)+" \u0627\u0634\u062A\u0631\u0627\u0643"})));n.append(i)}}catch(r){h(n),n.append(L(r,fe))}o.append(await De())}async function De(){let e=t("section",{class:"card"});e.append(t("h2",{text:"\u0625\u062F\u0627\u0631\u0629 \u0627\u0644\u0645\u062D\u062A\u0648\u0649"}),t("p",{class:"small",text:"\u062A\u0636\u064A\u0641 \u0648\u062A\u0639\u062F\u0644 \u0645\u062D\u062A\u0648\u0649 \u0642\u0633\u0645\u0643 \u0641\u0642\u0637."}));let a=t("div",{class:"seg"}),n=t("div");e.append(a,n);let o=Object.keys(f),r=o[0],l=async d=>{r=d;for(let u of a.children)u.setAttribute("aria-pressed",String(u.dataset.k===d));h(n),n.append(q(2));try{let u=await ie(d,m.me.departmentId,100);h(n),n.append(t("button",{class:"btn",text:"\u2795 \u0625\u0636\u0627\u0641\u0629 "+f[d].label,onclick:()=>ue(d,null,()=>l(d))})),u.length||n.append(J("\u0645\u0641\u064A\u0634 "+f[d].label+" \u0644\u0633\u0647",f[d].icon));for(let g of u)n.append(de(d,g,{onEdit:()=>ue(d,g,()=>l(d)),onDelete:async()=>{if(await W("\u062A\u062D\u0630\u0641: "+(f[d].title(g)||g.title||"")+"\u061F"))try{await c.deleteDoc(A(d,g.id)),b("\u0627\u062A\u062D\u0630\u0641","ok"),l(d)}catch(E){b(D(E),"err")}}}))}catch(u){h(n),n.append(L(u,()=>l(d)))}};for(let d of o)a.append(t("button",{text:f[d].icon+" "+f[d].label,dataset:{k:d},onclick:()=>l(d)}));l(r),e.append(t("div",{class:"divider"}));let i=t("input",{type:"text",placeholder:"\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0625\u0634\u0639\u0627\u0631"}),s=t("textarea",{placeholder:"\u0646\u0635 \u0627\u0644\u0625\u0634\u0639\u0627\u0631 \u0644\u0637\u0644\u0627\u0628 \u0642\u0633\u0645\u0643"}),p=t("button",{class:"btn ghost",text:"\u0625\u0631\u0633\u0627\u0644 \u0625\u0634\u0639\u0627\u0631 \u0644\u0642\u0633\u0645\u064A"});return p.onclick=async()=>{if(!s.value.trim())return b("\u0627\u0643\u062A\u0628 \u0646\u0635 \u0627\u0644\u0625\u0634\u0639\u0627\u0631","err");p.disabled=!0;try{await c.addDoc(T("notifications"),{audience:"department",departmentId:m.me.departmentId,title:i.value.trim()||"\u0625\u0634\u0639\u0627\u0631 \u0645\u0646 \u0645\u0633\u0624\u0648\u0644 \u0627\u0644\u0642\u0633\u0645",body:s.value.trim(),createdBy:m.user.uid,createdAt:F()}),i.value="",s.value="",b("\u0627\u062A\u0628\u0639\u062A","ok")}catch(d){b(D(d),"err")}finally{p.disabled=!1}},e.append(t("h3",{text:"\u0625\u0634\u0639\u0627\u0631 \u0644\u0637\u0644\u0627\u0628 \u0627\u0644\u0642\u0633\u0645"}),i,s,p),e}function ue(e,a,n){let o=f[e],r=ce(o,a||{});return V((a?"\u062A\u0639\u062F\u064A\u0644 ":"\u0625\u0636\u0627\u0641\u0629 ")+o.label,r.node,{okText:"\u062D\u0641\u0638",onOk:async()=>{let s={...r.read(),departmentId:m.me.departmentId,updatedAt:F()};a?await c.updateDoc(A(e,a.id),s):await c.addDoc(T(e),{...s,createdBy:m.user.uid,createdAt:F()}),b("\u062A\u0645 \u0627\u0644\u062D\u0641\u0638","ok"),n()}})}
+
+</script>
+</body>
+</html>
