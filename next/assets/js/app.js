@@ -7,7 +7,7 @@ import * as D from "./data.js?v=20261212a";
 import { itemCard, linkButtons } from "./forms.js?v=20261212a";
 
 initTheme();
-const S = { user: null, me: null, depts: [], plans: D.DEFAULT_PLANS, unsub: null, stopPosts: null, booted: false };
+const S = { healed: false, user: null, me: null, depts: [], plans: D.DEFAULT_PLANS, unsub: null, stopPosts: null, booted: false };
 const view = $("#view");
 const appbar = $("#appbar"), tabs = $("#tabs");
 
@@ -135,8 +135,26 @@ A.onAuthStateChanged(auth, async (user) => {
       paintAvatar();
       paintAlertDot();
     }
-  }, (e) => {
+  }, async (e) => {
     console.warn("[profile] read failed", user.uid, e && e.code);
+    // A profile document that does not exist yet is refused by the read rule; the create rule
+    // still allows the owner of the uid to create it. Try that once, then re-subscribe.
+    if (e && e.code === "permission-denied" && !S.healed) {
+      S.healed = true;
+      try {
+        await F.setDoc(docRef("users", user.uid), {
+          name: (user.email || "طالب").split("@")[0], email: user.email || "", role: "student",
+          status: "active", departmentId: "", level: "1", aiPlanId: "", aiExpiry: 0, createdAt: now(),
+        }, { merge: true });
+        if (S.unsub) S.unsub();
+        S.unsub = null;
+        toast("جهزنا ملفك الشخصي", "ok");
+        location.reload();
+        return;
+      } catch (err) {
+        console.warn("[profile] self-heal failed", user.uid, err && err.code);
+      }
+    }
     clear(view);
     view.append(el("div", { class: "card" }, el("h2", { text: "تعذر تحميل بياناتك" }),
       el("p", { class: "small", text: e && e.code === "permission-denied"
