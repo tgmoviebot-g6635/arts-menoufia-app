@@ -428,10 +428,12 @@ async function renderCommunity() {
 /* ---------------- AI assistant ---------------- */
 const AI_GREETING = "اسألني أي حاجة في موادك، أو الصق جزء من محاضرة وأنا ألخصه وأعملك أسئلة.";
 async function aiConfig() {
-  return cached("appcfg", 10 * 60000, async () => {
+  const cfg = await cached("appcfg2", 10 * 60000, async () => {
     const s = await getOne("settings", "app").catch(() => null);
     return { workerUrl: (s?.aiWorkerUrl || AI_URL_FALLBACK || "").replace(/\/$/, ""), support: s?.supportContact || "" };
   });
+  if (!cfg.workerUrl) dropCache("appcfg2");
+  return cfg;
 }
 async function renderAi() {
   const box = el("div");
