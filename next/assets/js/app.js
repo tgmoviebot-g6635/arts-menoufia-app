@@ -538,7 +538,7 @@ async function renderMe() {
       await D.submitPayment({ uid: S.user.uid, email: me.email, name: me.name, planId: planSel.value,
         planName: S.plans[planSel.value]?.name || planSel.value, amount: S.plans[planSel.value]?.price || 0,
         reference: refInput.value.trim(), code: codeInput.value.trim() || me.referralCode || "" });
-      refInput.value = ""; toast("وصل الطلب، هيتراجع ويتفعل قريب", "ok");
+      refInput.value = ""; toast("وصل الطلب، هيتراجع ويتفعل قريب", "ok"); route();
     } catch (e) { toast(errorText(e), "err"); } finally { reqBtn.disabled = false; }
   };
   box.append(el("section", { class: "card" },
