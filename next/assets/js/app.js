@@ -129,6 +129,7 @@ A.onAuthStateChanged(auth, async (user) => {
     if (first) {
       D.loadDepartments().then((d) => (S.depts = d)).catch(() => {});
       D.loadPlans().then((p) => (S.plans = p)).catch(() => {});
+      paintAvatar();
       D.notificationsFor(S.user.uid, me.departmentId).then((n) => { S.lastNoteAt = ms(n[0] && n[0].createdAt); paintAlertDot(); }).catch(() => {});
       route();
     } else {
