@@ -35,6 +35,7 @@ function authScreen() {
     loginBtn.hidden = up; resetBtn.hidden = up; msg.textContent = "";
   };
   tabIn.onclick = () => setMode(false); tabUp.onclick = () => setMode(true);
+  setMode(false);
 
   const busy = async (btn, fn) => {
     btn.disabled = true; msg.textContent = "";
