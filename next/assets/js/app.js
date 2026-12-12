@@ -650,7 +650,7 @@ async function renderMe() {
   paintAv();
   box.append(el("section", { class: "card" },
     el("h2", { text: "بياناتك" }), el("p", { class: "small", text: me.email || "" }),
-    el("div", { class: "avatar-row" }, avatarBox, el("div", { class: "avatar-actions" }, pick, clearPhoto)),
+    el("div", { class: "avatar-row" }, avatarBox, el("div", { class: "avatar-actions" }, pick, clearPhoto, file)),
     field("الاسم", nameInput), field("القسم", deptSel), field("الفرقة", levelSel), saveBtn,
     el("p", { class: "small", text: "الصورة بتتحفظ على جهازك فقط (مفيش رفع للسحابة)." })));
 
