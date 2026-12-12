@@ -523,9 +523,22 @@ async function settings() {
       toast("تم الحفظ", "ok");
     } catch (e) { toast(errorText(e), "err"); } finally { save.disabled = false; }
   };
+  const status = el("p", { class: "small", text: "الحالة: لسه متجربش" });
+  const test = el("button", { class: "btn ghost", text: "اختبار الاتصال بالمساعد" });
+  test.onclick = async () => {
+    const u = worker.value.trim().replace(/\/$/, "");
+    if (!u) return toast("اكتب رابط الـ Worker الأول", "err");
+    test.disabled = true; status.textContent = "بجرب…";
+    try {
+      const r = await fetch(u + "/health");
+      const d = await r.json().catch(() => ({}));
+      status.textContent = r.ok && d.ok ? "الحالة: متصل ✅ (" + (d.model || "") + ")" : "الحالة: رد غير متوقع (" + r.status + ")";
+    } catch (e) { status.textContent = "الحالة: تعذر الوصول للرابط"; }
+    finally { test.disabled = false; }
+  };
   box.append(el("h2", { text: "إعدادات المنصة" }),
-    el("p", { class: "small", text: "رابط الـ Worker اللي بيشيل مفتاح الذكاء الاصطناعي. المفتاح نفسه مش بيتحفظ هنا أبدًا." }),
-    field("رابط خدمة AI (Cloudflare Worker)", worker), field("الدعم", support), field("بيانات الدفع", pay), save);
+    el("p", { class: "small", text: "رابط الـ Worker اللي بيشيل مفتاح الذكاء الاصطناعي. المفتاح نفسه مش بيتحفظ هنا أبدًا — بيتخزن كـ secret على الـ Worker." }),
+    field("رابط خدمة AI (Cloudflare Worker)", worker), test, status, field("الدعم", support), field("بيانات الدفع", pay), save);
 
   const srcTitle = el("input", { type: "text", placeholder: "اسم المصدر الرسمي" });
   const srcUrl = el("input", { type: "url", placeholder: "https://..." });
