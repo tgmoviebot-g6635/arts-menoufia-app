@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arts Menoufia</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&display=swap');
+:root{color-scheme:dark;--ink:#f4f6ff;--mute:#aab3d6;--glass:#ffffff12;--line:#ffffff26;--a:#7c6cff;--b:#22c7e8}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Alexandria,Tahoma,sans-serif;color:var(--ink);background:radial-gradient(28rem 28rem at 95% 5%,#7c3aed99,transparent 70%),radial-gradient(26rem 26rem at 0 50%,#0891b280,transparent 70%),radial-gradient(28rem 28rem at 80% 100%,#db277766,transparent 70%),#0a0d22;background-attachment:fixed}
+main{max-width:520px;margin:auto;padding:20px 16px 90px}
+h1{font-size:1.3rem;font-weight:800;text-align:center}h2,h3{margin:8px 0}p,small{color:var(--mute);line-height:1.8}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:28px;backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);box-shadow:0 20px 50px #0006,inset 0 1px 0 #ffffff30;padding:20px;margin:16px 0;overflow-wrap:anywhere}
+input,select,textarea,button{font:inherit;width:100%;min-height:52px;padding:12px 16px;margin:7px 0;border-radius:16px;border:1px solid var(--line);background:#ffffff0d;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--a)}::placeholder{color:var(--mute)}option{background:#151a38}
+button{border:0;background:linear-gradient(120deg,var(--a),var(--b));font-weight:600;cursor:pointer}
+.auth{text-align:center;margin-top:24px}.logo{width:76px;height:76px;margin:0 auto 8px;display:grid;place-items:center;font-size:38px;border-radius:24px;background:linear-gradient(135deg,var(--a),var(--b))}
+.tabs{display:flex;gap:6px;background:#0004;padding:5px;border-radius:20px;margin:12px 0}
+.tabs button{margin:0;min-height:44px;background:none}.tabs [aria-pressed=true]{background:#ffffff26}
+button.link{background:none;color:var(--mute);min-height:40px}
+a{display:block;text-align:center;color:#fff;background:linear-gradient(120deg,var(--a),var(--b));padding:12px;border-radius:14px;text-decoration:none}
+#chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:10px}
+#chips button{margin:0;min-height:76px;padding:8px;font-size:.8rem;background:var(--glass);border:1px solid var(--line)}
+#chips button[aria-pressed=true]{background:linear-gradient(135deg,var(--a),var(--b))}
+[hidden]{display:none!important}
+#msg:not(:empty){position:fixed;z-index:9;bottom:16px;inset-inline:16px;background:#be123c;color:#fff;padding:14px;border-radius:16px;text-align:center}
+</style></head>
+<body><main>
+<h1>آداب المنوفية</h1><p id="msg" role="status"></p>
+<section id="guest" class="glass auth">
+  <div class="logo">🎓</div><h2>Arts Menoufia</h2><p>منصة طلاب كلية الآداب</p>
+  <div class="tabs"><button id="tabIn" aria-pressed="true">دخول</button><button id="tabUp" aria-pressed="false">حساب جديد</button></div>
+  <input id="name" placeholder="اسمك" autocomplete="name" hidden>
+  <input id="email" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
+  <input id="pass" type="password" placeholder="كلمة السر">
+  <button id="login">دخول</button><button id="signup" hidden>إنشاء الحساب</button><button id="reset" class="link">نسيت كلمة السر؟</button>
+</section>
+<section id="home" hidden>
+  <p id="who"></p>
+  <div id="stats" class="glass" hidden></div>
+  <select id="dept" aria-label="القسم"></select>
+  <div id="chips"></div><select id="type" hidden></select>
+  <input id="search" type="search" placeholder="بحث بالعنوان أو المادة">
+  <details id="panel" class="glass" hidden><summary>لوحة المسؤول: إضافة أو تعديل</summary>
+    <select id="level"><option value="1">الفرقة الأولى</option><option value="2">الفرقة الثانية</option><option value="3">الفرقة الثالثة</option><option value="4">الفرقة الرابعة</option></select>
+    <input id="subject" placeholder="المادة"><input id="title" placeholder="العنوان">
+    <textarea id="desc" placeholder="الوصف"></textarea>
+    <input id="url" type="url" placeholder="رابط https (مطلوب للملفات)">
+    <button id="save">حفظ</button>
+  </details>
+  <div id="list"></div>
+  <button id="out">خروج</button>
+</section>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import * as A from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import * as F from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+// ضع بيانات مشروعك هنا
+const app = initializeApp({ apiKey:"AIzaSyA3mSWBgVepGIcBv9kqLxsk9osYE59Xamo", authDomain:"next-step-c37e8.firebaseapp.com", projectId:"next-step-c37e8", storageBucket:"next-step-c37e8.firebasestorage.app", messagingSenderId:"539429445794", appId:"1:539429445794:web:5b2b503d352ff3ed2877fb" });
+window.ready = true;
+const auth = A.getAuth(app), db = F.getFirestore(app);
+const $ = id => document.getElementById(id), v = id => $(id).value.trim();
+const TYPES = { files:'الملفات', news:'الأخبار', subjects:'المواد', lectures:'المحاضرات', lecture_schedules:'جدول المحاضرات', exam_schedules:'جدول الامتحانات', activities:'الأنشطة' };
+let newName = '', user, me, items = [], editing = null, stop;
+const el = (tag, text = '', props = {}) => Object.assign(document.createElement(tag), props, { textContent: text });
+const ERR = {'auth/invalid-credential':'البريد أو كلمة السر غلط','auth/email-already-in-use':'البريد ده متسجل، اضغط دخول','auth/weak-password':'كلمة السر 6 حروف على الأقل','auth/invalid-email':'اكتب بريد صحيح','auth/missing-password':'اكتب كلمة السر','auth/operation-not-allowed':'فعّل Email/Password من Authentication','auth/configuration-not-found':'فعّل Authentication من Firebase','auth/network-request-failed':'مشكلة في الإنترنت','permission-denied':'الصلاحية مرفوضة: اتأكد إنك نشرت القواعد','not-found':'أنشئ قاعدة Firestore الأول','unavailable':'تعذر الاتصال بقاعدة البيانات'};
+const run = async (fn, ok = '') => { try { await fn(); $('msg').textContent = ok; } catch (e) { console.error(e); const m = ERR[e.code]; $('msg').textContent = m || (e && e.code ? 'حصل خطأ (' + e.code + ')' : (e && e.message) || 'حصل خطأ'); } };
+const MS = v => (v && typeof v.toMillis === 'function') ? v.toMillis() : (typeof v === 'number' ? v : 0);
+async function ensureProfile(u, name) {
+  const ref = F.doc(db, 'users', u.uid);
+  const snap = await F.getDoc(ref);
+  if (snap.exists()) return snap.data();
+  const doc = { name: name || (u.email || '').split('@')[0], email: u.email, role: 'student', createdAt: F.serverTimestamp() };
+  await F.setDoc(ref, doc);
+  return doc;
+}
+for (const [k, n] of Object.entries(TYPES)) $('type').add(new Option(n, k));
+
+const chips = () => [...$('chips').children].forEach(b => b.setAttribute('aria-pressed', b.value === $('type').value));
+for (const [k, n] of Object.entries(TYPES)) $('chips').append(el('button', { files:'📄', news:'📢', subjects:'📚', lectures:'🎓', lecture_schedules:'🗓️', exam_schedules:'📝', activities:'🎭' }[k] + ' ' + n, { value: k, onclick: () => { $('type').value = k; chips(); run(load); } }));
+chips();
+const mode = up => { for (const id of ['name','signup']) $(id).hidden = !up; for (const id of ['login','reset']) $(id).hidden = up; $('tabUp').setAttribute('aria-pressed', up); $('tabIn').setAttribute('aria-pressed', !up); };
+$('tabIn').onclick = () => mode(false); $('tabUp').onclick = () => mode(true);
+$('login').onclick = () => run(() => A.signInWithEmailAndPassword(auth, v('email'), $('pass').value));
+$('reset').onclick = () => run(() => A.sendPasswordResetEmail(auth, v('email')), 'راجع بريدك');
+$('out').onclick = () => A.signOut(auth).then(() => location.reload());
+$('signup').onclick = () => run(async () => {
+  const nm = v('name');
+  if (!nm) throw new Error('اكتب اسمك');
+  if (!v('email')) throw new Error('اكتب بريدك الإلكتروني');
+  if (!$('pass').value || $('pass').value.length < 6) throw new Error('كلمة السر 6 حروف على الأقل');
+  newName = nm; $('signup').disabled = true;
+  let cred;
+  try {
+    cred = await A.createUserWithEmailAndPassword(auth, v('email'), $('pass').value);
+  } catch (e) {
+    if (e.code !== 'auth/email-already-in-use') throw e;
+    // الحساب اتعمل في محاولة قبل كده: ادخل بنفس كلمة السر
+    try { cred = await A.signInWithEmailAndPassword(auth, v('email'), $('pass').value); }
+    catch { throw new Error('البريد ده له حساب بكلمة سر تانية. اضغط "نسيت كلمة السر؟"'); }
+  }
+  try {
+    await ensureProfile(cred.user, nm);
+  } catch (e) {
+    try { await A.signOut(auth); } catch (x) {}
+    if (e.code === 'permission-denied') throw new Error('الحساب اتعمل، بس القواعد منعت حفظ ملفك الشخصي في users. اتأكد إن القواعد اتنشرت وبعدها ادخل من تبويب "دخول".');
+    throw new Error('الحساب اتعمل، بس حفظ الملف الشخصي فشل (' + (e.code || 'خطأ') + '). جرّب تدخل من تبويب "دخول".');
+  } finally { $('signup').disabled = false; }
+});
+
+A.onAuthStateChanged(auth, u => {
+  try { if (stop) stop(); } catch (x) {}
+  user = u; me = null;
+  $('guest').hidden = !!u; $('home').hidden = !u;
+  if (!u) { $('msg').textContent = ''; return; }
+  $('who').textContent = ''; $('stats').hidden = true;
+  $('list').replaceChildren(); $('panel').hidden = true;
+  $('msg').textContent = 'جاري تحميل بياناتك…';
+  stop = F.onSnapshot(F.doc(db, 'users', u.uid), s => {
+    if (!s.exists()) {
+      $('msg').textContent = 'ملفك الشخصي (users) مش موجود. لو الحساب جديد اعمله من تبويب "حساب جديد"، أو اطلب من المسؤول يضيفه.';
+      return;
+    }
+    me = s.data();
+    $('msg').textContent = '';
+    applyProfile();
+  }, e => {
+    console.error(e);
+    $('msg').textContent = e.code === 'permission-denied'
+      ? 'القواعد بتمنع قراءة ملفك الشخصي users/' + u.uid + '. انشر القواعد وحدّث الصفحة.'
+      : (ERR[e.code] || 'تعذر تحميل بياناتك: ' + (e.code || e.message));
+  });
+});
+
+async function applyProfile() {
+  if (!me) return;
+  try {
+    const depts = (await F.getDocs(F.collection(db, 'departments'))).docs;
+    $('dept').replaceChildren(...depts.map(d => new Option(d.data().name || d.id, d.id)));
+    if (me.role === 'manager' && me.departmentId && depts.some(d => d.id === me.departmentId)) $('dept').value = me.departmentId;
+    $('who').textContent = 'أهلًا ' + (me.name || '');
+    await stats(); await load();
+  } catch (e) {
+    console.error(e);
+    $('msg').textContent = ERR[e.code] || 'حصل خطأ في تحميل المحتوى: ' + (e.code || e.message);
+  }
+}
+
+async function stats() {
+  $('stats').hidden = !(me && me.role === 'manager');
+  if ($('stats').hidden || !user) return;
+  const subs = (await F.getDocs(F.query(F.collection(db, 'subs'), F.where('managerId', '==', user.uid)))).docs;
+  const months = {};
+  for (const d of subs) months[d.data().month] = (months[d.data().month] || 0) + 1;
+  $('stats').replaceChildren(el('h3', `كود الإحالة: ${me.code || '-'}`),
+    el('p', `الاشتراكات الناجحة: ${subs.length}`), el('p', `الشهور المجانية المكتسبة: ${Math.floor(subs.length / 5)}`),
+    ...Object.entries(months).sort().map(([m, n]) => el('p', `${m}: ${n} اشتراك`)));
+}
+
+async function load() {
+  editing = null; items = [];
+  for (const id of ['subject', 'title', 'desc', 'url']) $(id).value = '';
+  if (!me) { $('list').replaceChildren(el('p', 'جاري تحميل بياناتك…')); return; }
+  const dept = $('dept').value;
+  $('panel').hidden = !(me.role === 'manager' && me.departmentId === dept);
+  if (!dept) return $('list').replaceChildren(el('p', 'لسه مفيش أقسام.'));
+  $('list').replaceChildren(el('p', 'جاري التحميل...'));
+  const snap = await F.getDocs(F.query(F.collection(db, $('type').value), F.where('departmentId', '==', dept)));
+  items = snap.docs.sort((a, b) => MS(b.data().createdAt) - MS(a.data().createdAt));
+  render();
+}
+
+function render() {
+  const q = v('search').toLowerCase();
+  const found = items.filter(d => (((d.data().title || '') + ' ' + (d.data().subject || '')).toLowerCase().includes(q)));
+  $('list').replaceChildren(...found.map(d => {
+    const x = d.data(), card = el('article', '', { className: 'glass' });
+    card.append(el('h3', x.title || 'بدون عنوان'), el('small', `الفرقة ${x.level || '-'} | ${x.subject || '-'}`), el('p', x.desc || ''));
+    const url = typeof x.url === 'string' ? x.url : '';
+    const drive = url.match(/^https:\/\/drive\.google\.com\/file\/d\/([\w-]+)/);
+    if (url.startsWith('https://')) card.append(el('a', $('type').value === 'files' ? 'تحميل PDF' : 'فتح الرابط',
+      { href: drive ? `https://drive.google.com/uc?export=download&id=${drive[1]}` : url, target: '_blank', rel: 'noopener' }));
+    if (!$('panel').hidden) card.append(
+      el('button', 'تعديل', { onclick: () => {
+        editing = d.ref; for (const id of ['level', 'subject', 'title', 'desc', 'url']) $(id).value = x[id];
+        $('panel').open = true; $('panel').scrollIntoView();
+      } }),
+      el('button', 'حذف', { onclick: () => confirm('تأكيد الحذف؟') && run(async () => { await F.deleteDoc(d.ref); await load(); }, 'تم الحذف') }));
+    return card;
+  }));
+  if (!found.length) $('list').append(el('p', 'لا يوجد محتوى هنا حتى الآن.'));
+}
+$('dept').onchange = $('type').onchange = () => run(load);
+$('search').oninput = render;
+
+$('save').onclick = () => run(async () => {
+  if (!me) throw new Error('بياناتك لسه بتتحمل، استنى لحظة');
+  if (me.role !== 'manager') throw new Error('الإضافة للمسؤولين بس');
+  const type = $('type').value;
+  if (!v('title')) throw new Error('اكتب العنوان');
+  if ((type === 'files' && !v('url')) || (v('url') && !v('url').startsWith('https://'))) throw new Error('اكتب رابط يبدأ بـ https');
+  const data = { level: v('level'), subject: v('subject'), title: v('title'), desc: v('desc'), url: v('url') };
+  if (editing) await F.updateDoc(editing, data);
+  else await F.addDoc(F.collection(db, type), { ...data, departmentId: me.departmentId, createdBy: user.uid, createdAt: F.serverTimestamp() });
+  await load();
+}, 'تم الحفظ');
+</script><script>setTimeout(function(){if(!window.ready)document.getElementById('msg').textContent='التطبيق ماحملش Firebase. ارفعه على استضافة وافتحه من Chrome مع إنترنت، مش من معاينة الملف.'},6000)</script>
+</body></html>
