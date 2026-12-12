@@ -1,5 +1,5 @@
 // Arts Menoufia — data layer: collection specs + cached, paginated reads.
-import { F, db, col, docRef, getAll, count, cached, dropCache, ms, todayKey, monthKey, linkInfo, now } from "./core.js";
+import { F, db, col, docRef, getAll, count, cached, dropCache, ms, todayKey, monthKey, linkInfo, now } from "./core.js?v=20261212a";
 
 export const DEPTS_TTL = 5 * 60 * 1000;
 export const PLANS_TTL = 10 * 60 * 1000;

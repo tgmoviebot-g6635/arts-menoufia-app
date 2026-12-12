@@ -1,6 +1,6 @@
 // Arts Menoufia — shared form + card builders (manager panel, owner panel).
-import { el, field, select, linkInfo, linkKindLabel, fmtDate, fmtDateTime } from "./core.js";
-import { LEVELS, CONTENT } from "./data.js";
+import { el, field, select, linkInfo, linkKindLabel, fmtDate, fmtDateTime } from "./core.js?v=20261212a";
+import { LEVELS, CONTENT } from "./data.js?v=20261212a";
 
 export function inputFor(f, value) {
   const v = value ?? "";

@@ -1,9 +1,9 @@
 // Arts Menoufia — owner console. Every write here is checked again by Firestore rules.
 import { auth, db, A, F, $, el, clear, field, select, skeleton, emptyState, errorState, toast, sheet,
   confirmDialog, errorText, fmtDate, fmtDateTime, num, monthKey, initTheme, toggleTheme, watchProfile, ms, now,
-  col, docRef, getOne, getAll, count, planActive } from "./core.js";
-import * as D from "./data.js";
-import { buildForm, itemCard } from "./forms.js";
+  col, docRef, getOne, getAll, count, planActive } from "./core.js?v=20261212a";
+import * as D from "./data.js?v=20261212a";
+import { buildForm, itemCard } from "./forms.js?v=20261212a";
 
 initTheme();
 const view = $("#view"), appbar = $("#appbar");

@@ -1,9 +1,9 @@
 // Arts Menoufia — department manager dashboard (own department only; rules enforce it).
 import { auth, A, F, $, el, clear, field, select, skeleton, emptyState, errorState, toast, sheet,
   confirmDialog, errorText, fmtDate, fmtDateTime, num, initTheme, toggleTheme, watchProfile, ms, now,
-  col, docRef, getOne, getAll, count } from "./core.js";
-import * as D from "./data.js";
-import { buildForm, itemCard } from "./forms.js";
+  col, docRef, getOne, getAll, count } from "./core.js?v=20261212a";
+import * as D from "./data.js?v=20261212a";
+import { buildForm, itemCard } from "./forms.js?v=20261212a";
 
 initTheme();
 const view = $("#view"), appbar = $("#appbar");

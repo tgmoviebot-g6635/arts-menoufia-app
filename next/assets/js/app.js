@@ -2,9 +2,9 @@
 import { auth, db, A, F, $, $$, el, clear, field, select, skeleton, emptyState, errorState, toast,
   sheet, confirmDialog, errorText, fmtDate, fmtDateTime, relTime, num, todayKey, monthKey, ms,
   linkInfo, initTheme, toggleTheme, cached, dropCache, watchProfile, ensureProfile, planActive, now,
-  col, docRef, getOne, getAll, count } from "./core.js";
-import * as D from "./data.js";
-import { itemCard, linkButtons } from "./forms.js";
+  col, docRef, getOne, getAll, count } from "./core.js?v=20261212a";
+import * as D from "./data.js?v=20261212a";
+import { itemCard, linkButtons } from "./forms.js?v=20261212a";
 
 initTheme();
 const S = { user: null, me: null, depts: [], plans: D.DEFAULT_PLANS, unsub: null, stopPosts: null, booted: false };
