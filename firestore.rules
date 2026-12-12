@@ -1,0 +1,213 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function signedIn() { return request.auth != null; }
+    function profile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function isOwner() { return signedIn() && profile().role == 'owner'; }
+    function isManager() { return signedIn() && profile().role == 'manager' && profile().status != 'disabled'; }
+    function myDept() { return profile().departmentId; }
+    function canManage(dept) {
+      return isOwner() || (isManager() && dept is string && dept != '' && dept == myDept());
+    }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+    function validContent() {
+      let d = request.resource.data;
+      return d.departmentId is string && d.departmentId.size() <= 60
+        && (!('title' in d) || (d.title is string && d.title.size() <= 200))
+        && (!('name' in d) || (d.name is string && d.name.size() <= 200))
+        && (!('description' in d) || (d.description is string && d.description.size() <= 5000))
+        && (!('body' in d) || (d.body is string && d.body.size() <= 8000))
+        && (!('notes' in d) || (d.notes is string && d.notes.size() <= 2000))
+        && (!('url' in d) || (d.url is string && d.url.size() <= 2048));
+    }
+
+    // ---------- users ----------
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isOwner()
+        || (isManager() && resource.data.departmentId == myDept()));
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.role == 'student'
+        && request.resource.data.status == 'active'
+        && request.resource.data.keys().hasOnly(['name','email','role','status','departmentId','level','aiPlanId','aiExpiry','referralCode','createdAt','updatedAt','theme'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80;
+      allow update: if isOwner()
+        || (signedIn() && request.auth.uid == uid
+            && changed().hasOnly(['name','level','departmentId','referralCode','updatedAt','theme']));
+      allow delete: if isOwner();
+    }
+
+    // ---------- departments (public read so signup can list them) ----------
+    match /departments/{id} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+    match /study_levels/{id} {
+      allow read: if signedIn();
+      allow write: if isOwner();
+    }
+
+    // ---------- department content ----------
+    match /subjects/{id} {
+      allow read: if signedIn();
+      allow create: if canManage(request.resource.data.departmentId) && validContent();
+      allow update: if canManage(resource.data.departmentId) && canManage(request.resource.data.departmentId) && validContent();
+      allow delete: if canManage(resource.data.departmentId);
+    }
+    match /lectures/{id} {
+      allow read: if signedIn();
+      allow create: if canManage(request.resource.data.departmentId) && validContent();
+      allow update: if canManage(resource.data.departmentId) && canManage(request.resource.data.departmentId) && validContent();
+      allow delete: if canManage(resource.data.departmentId);
+    }
+    match /lecture_schedules/{id} {
+      allow read: if signedIn();
+      allow create: if canManage(request.resource.data.departmentId) && validContent();
+      allow update: if canManage(resource.data.departmentId) && canManage(request.resource.data.departmentId) && validContent();
+      allow delete: if canManage(resource.data.departmentId);
+    }
+    match /exam_schedules/{id} {
+      allow read: if signedIn();
+      allow create: if canManage(request.resource.data.departmentId) && validContent();
+      allow update: if canManage(resource.data.departmentId) && canManage(request.resource.data.departmentId) && validContent();
+      allow delete: if canManage(resource.data.departmentId);
+    }
+    match /files/{id} {
+      allow read: if signedIn();
+      allow create: if canManage(request.resource.data.departmentId) && validContent()
+        && request.resource.data.url is string && request.resource.data.url.matches('https://.*');
+      allow update: if canManage(resource.data.departmentId) && canManage(request.resource.data.departmentId) && validContent()
+        && request.resource.data.url is string && request.resource.data.url.matches('https://.*');
+      allow delete: if canManage(resource.data.departmentId);
+    }
+    match /news/{id} {
+      allow read: if signedIn();
+      allow create: if canManage(request.resource.data.departmentId) && validContent();
+      allow update: if canManage(resource.data.departmentId) && canManage(request.resource.data.departmentId) && validContent();
+      allow delete: if canManage(resource.data.departmentId);
+    }
+    match /activities/{id} {
+      allow read: if signedIn();
+      allow create: if canManage(request.resource.data.departmentId) && validContent();
+      allow update: if canManage(resource.data.departmentId) && canManage(request.resource.data.departmentId) && validContent();
+      allow delete: if canManage(resource.data.departmentId);
+    }
+    match /doctors/{id} {
+      allow read: if signedIn();
+      allow create: if canManage(request.resource.data.departmentId) && validContent();
+      allow update: if canManage(resource.data.departmentId) && canManage(request.resource.data.departmentId) && validContent();
+      allow delete: if canManage(resource.data.departmentId);
+    }
+    match /books/{id} {
+      allow read: if signedIn();
+      allow create: if canManage(request.resource.data.departmentId) && validContent();
+      allow update: if canManage(resource.data.departmentId) && canManage(request.resource.data.departmentId) && validContent();
+      allow delete: if canManage(resource.data.departmentId);
+    }
+
+    // ---------- AI plans / subscriptions / payments ----------
+    match /ai_plans/{id} {
+      allow read: if signedIn();
+      allow write: if isOwner();
+    }
+    match /subscriptions/{id} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isOwner());
+      allow write: if isOwner();
+    }
+    match /payments/{id} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isOwner());
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly(['uid','email','name','planId','planName','amount','reference','code','method','status','month','createdAt','kind'])
+        && request.resource.data.amount is number && request.resource.data.amount <= 10000
+        && request.resource.data.reference is string && request.resource.data.reference.size() <= 80;
+      allow update, delete: if isOwner();
+    }
+
+    // ---------- AI usage counters (written by the Worker acting as the user) ----------
+    match /ai_usage/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isOwner());
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['uid','day','dayCount','month','monthCount','limit','updatedAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.dayCount is number && request.resource.data.dayCount >= 0
+        && request.resource.data.limit is number
+        && request.resource.data.dayCount <= request.resource.data.limit;
+      allow delete: if isOwner();
+    }
+
+    // ---------- referrals & rewards ----------
+    match /referral_codes/{code} {
+      allow read: if signedIn();
+      allow write: if isOwner();
+    }
+    match /referral_attributions/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isOwner()
+        || (isManager() && resource.data.managerId == request.auth.uid));
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.code is string
+        && get(/databases/$(database)/documents/referral_codes/$(request.resource.data.code)).data.active == true
+        && request.resource.data.keys().hasOnly(['code','managerId','departmentId','createdAt']);
+      allow update, delete: if isOwner();
+    }
+    match /referral_conversions/{id} {
+      allow read: if signedIn() && (isOwner() || (isManager() && resource.data.managerId == request.auth.uid));
+      allow write: if isOwner();
+    }
+    match /rewards/{managerId} {
+      allow read: if signedIn() && (request.auth.uid == managerId || isOwner());
+      allow write: if isOwner();
+    }
+    match /reward_transactions/{id} {
+      allow read: if signedIn() && (isOwner() || (isManager() && resource.data.managerId == request.auth.uid));
+      allow write: if isOwner();
+    }
+
+    // ---------- notifications ----------
+    match /notifications/{id} {
+      allow read: if signedIn() && (
+        resource.data.audience == 'all'
+        || (resource.data.audience == 'department' && isManager() && resource.data.departmentId == myDept())
+        || (resource.data.audience == 'department' && resource.data.departmentId == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.departmentId)
+        || (resource.data.audience == 'user' && resource.data.uid == request.auth.uid)
+        || isOwner());
+      allow create: if isOwner()
+        || (isManager() && request.resource.data.audience == 'department'
+            && request.resource.data.departmentId == myDept()
+            && request.resource.data.body is string && request.resource.data.body.size() <= 2000);
+      allow update, delete: if isOwner() || (isManager() && resource.data.departmentId == myDept());
+    }
+
+    // ---------- community ----------
+    match /posts/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500;
+      allow update: if signedIn() && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text']);
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isOwner() || isManager());
+    }
+
+    // ---------- platform ----------
+    match /official_sources/{id} {
+      allow read: if signedIn();
+      allow write: if isOwner();
+    }
+    match /audit_logs/{id} {
+      allow read: if isOwner();
+      allow create: if isOwner();
+      allow update, delete: if false;
+    }
+    match /settings/{id} {
+      allow read: if signedIn();
+      allow write: if isOwner();
+    }
+
+    // default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
