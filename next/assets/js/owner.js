@@ -9,6 +9,7 @@ initTheme();
 const view = $("#view"), appbar = $("#appbar");
 $("#btnTheme").onclick = () => { const t = toggleTheme(); const b = $("#btnTheme"); b.textContent = ""; b.append(icon(t === "dark" ? "sun" : "moon", { size: 19 })); };
 const l=document.querySelector('link[rel="icon"]'); if(l) l.href=FAVICON;
+const hb=document.querySelector("#btnHome"); if(hb){hb.textContent="";hb.append(icon("home",{size:19}));}
 const S = { user: null, me: null, depts: [], plans: null, section: "overview" };
 
 A.onAuthStateChanged(auth, (user) => {
@@ -84,9 +85,12 @@ async function overview() {
   if (pending.length) box.append(el("div", { class: "card" }, el("h2", { text: "طلبات دفع محتاجة مراجعة" }),
     el("p", { class: "small", text: pending.length + " طلب في انتظار المراجعة" }),
     el("button", { class: "btn", text: "افتح المدفوعات", onclick: () => { S.section = "payments"; draw(); } })));
+  const singleBuild = /ArtsMenoufia/i.test(location.pathname);
   box.append(el("div", { class: "card" }, el("h2", { text: "روابط سريعة" }),
-    el("a", { class: "btn ghost", href: "index.html", text: "تطبيق الطلاب" }),
-    el("a", { class: "btn ghost", style: "margin-top:8px", href: "manager.html", text: "لوحة مسؤول القسم" })));
+    singleBuild
+      ? el("p", { class: "small", text: "نسخة الملف الواحد: تطبيق الطلاب في ArtsMenoufia.html ولوحة المسؤول في ArtsMenoufia-Manager.html." })
+      : el("div", {}, el("a", { class: "btn ghost", href: "index.html", text: "تطبيق الطلاب" }),
+          el("a", { class: "btn ghost", style: "margin-top:8px", href: "manager.html", text: "لوحة مسؤول القسم" }))));
   return box;
 }
 

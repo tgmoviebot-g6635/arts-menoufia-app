@@ -9,6 +9,7 @@ initTheme();
 const view = $("#view"), appbar = $("#appbar");
 $("#btnTheme").onclick = () => { const t = toggleTheme(); const b = $("#btnTheme"); b.textContent = ""; b.append(icon(t === "dark" ? "sun" : "moon", { size: 19 })); };
 const l=document.querySelector('link[rel="icon"]'); if(l) l.href=FAVICON;
+const hb=document.querySelector("#btnHome"); if(hb){hb.textContent="";hb.append(icon("home",{size:19}));}
 const S = { user: null, me: null, depts: [], stats: null };
 
 A.onAuthStateChanged(auth, (user) => {
@@ -53,6 +54,7 @@ async function draw() {
   clear(view); view.append(skeleton(3));
   const dept = S.depts.find((d) => d.id === S.me.departmentId);
   const box = el("div");
+  const singleBuild = /ArtsMenoufia/i.test(location.pathname);
   box.append(el("section", { class: "card hero" },
     el("div", { class: "row" }, el("span", { class: "hero-ic" }, icon("building", { size: 28 })),
       el("div", { class: "grow" }, el("h1", { text: dept?.name || "قسمك" }),

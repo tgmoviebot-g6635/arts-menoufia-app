@@ -115,9 +115,10 @@ A.onAuthStateChanged(auth, async (user) => {
     if (first) {
       D.loadDepartments().then((d) => (S.depts = d)).catch(() => {});
       D.loadPlans().then((p) => (S.plans = p)).catch(() => {});
+      D.notificationsFor(S.user.uid, me.departmentId).then((n) => { S.lastNoteAt = ms(n[0] && n[0].createdAt); paintAlertDot(); }).catch(() => {});
       route();
     } else {
-      // keep the current screen, refresh chrome only
+      paintAvatar();
       paintAlertDot();
     }
   }, (e) => { clear(view); view.append(errorState(e, () => location.reload())); });
@@ -159,7 +160,48 @@ $("#btnTheme").onclick = () => {
   const b = $("#btnTheme"); b.textContent = ""; b.append(icon(t === "dark" ? "sun" : "moon", { size: 19 }));
 };
 $("#btnAlerts").onclick = () => (location.hash = "#/alerts");
+const avBtn = $("#btnAvatar");
+if (avBtn) avBtn.onclick = () => (location.hash = "#/me");
 for (const b of $$("#tabs button")) b.onclick = () => (location.hash = "#/" + b.dataset.route);
+
+
+/* ---------------- profile photo (device only, no Storage) ---------------- */
+const PHOTO_KEY = (uid) => "am_photo_" + uid;
+function readPhoto(uid) { try { return localStorage.getItem(PHOTO_KEY(uid)) || ""; } catch { return ""; } }
+function writePhoto(uid, dataUrl) {
+  try { dataUrl ? localStorage.setItem(PHOTO_KEY(uid), dataUrl) : localStorage.removeItem(PHOTO_KEY(uid)); return true; }
+  catch (e) { return false; }
+}
+const initialOf = (name, email) => (String(name || email || "ط").trim()[0] || "ط").toUpperCase();
+
+// Resize + compress on the device before anything is stored (max 256px, JPEG q0.82).
+async function shrinkImage(file, size = 256, quality = 0.82) {
+  if (!file || !/^image\//.test(file.type)) throw new Error("اختار صورة صحيحة");
+  if (file.size > 12 * 1024 * 1024) throw new Error("الصورة كبيرة جدًا (أقصى ١٢ ميجا)");
+  let bmp;
+  try { bmp = await createImageBitmap(file); }
+  catch {
+    bmp = await new Promise((res, rej) => {
+      const img = new Image();
+      img.onload = () => res(img); img.onerror = () => rej(new Error("الصورة مش مقروءة"));
+      img.src = URL.createObjectURL(file);
+    });
+  }
+  const side = Math.min(bmp.width, bmp.height);
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  const ctx = c.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, size, size);
+  return c.toDataURL("image/jpeg", quality);
+}
+
+function avatarNode({ size = 44, photo = "", name = "", email = "", cls = "" } = {}) {
+  const node = el("span", { class: "avatar " + cls, style: `width:${size}px;height:${size}px` });
+  if (photo) { const img = el("img", { src: photo, alt: "" }); node.append(img); }
+  else node.append(el("span", { class: "avatar-letter", text: initialOf(name, email) }));
+  return node;
+}
 
 /* ---------------- helpers ---------------- */
 const deptName = (id) => S.depts.find((d) => d.id === id)?.name || "";
@@ -176,6 +218,12 @@ function listOrState(node, items, emptyText, icon) {
   if (!items.length) node.append(emptyState(emptyText, icon || "🗂️"));
   else for (const it of items) node.append(it);
   return node;
+}
+function paintAvatar() {
+  const av = $("#btnAvatar");
+  if (!av || !S.user) return;
+  av.textContent = "";
+  av.append(avatarNode({ size: 34, photo: readPhoto(S.user.uid), name: S.me && S.me.name, email: S.user.email }));
 }
 function paintAlertDot() {
   const seen = Number(localStorage.getItem("am_seen_notes") || 0);
@@ -364,8 +412,8 @@ async function renderSchedule() {
 async function renderNews() {
   const box = el("div");
   box.append(el("h1", { style: "margin:16px 4px" }, "الأخبار والأنشطة"));
-  const newsBox = el("div"), actBox = el("div");
-  box.append(newsBox, sectionHead("الأنشطة"), actBox);
+  const newsBox = el("div"), actBox = el("div"), srcBox = el("div");
+  box.append(newsBox, sectionHead("الأنشطة"), actBox, sectionHead("المصادر الرسمية"), srcBox);
   (async () => {
     try {
       const [news, acts] = await Promise.all([D.newsFor(S.me.departmentId), D.deptList("activities", S.me.departmentId, 40)]);
@@ -381,6 +429,14 @@ async function renderNews() {
         el("h3", { text: a.title }), el("p", { class: "small", text: [a.date, a.place].filter(Boolean).join(" · ") }),
         el("p", { text: a.body || "" })));
     } catch (e) { clear(newsBox); newsBox.append(errorState(e)); }
+    try {
+      const sources = await getAll("official_sources", { limit: 20 });
+      clear(srcBox);
+      if (!sources.length) srcBox.append(emptyState("مفيش مصادر مضافة", "link"));
+      for (const so of sources) srcBox.append(el("a", { class: "item", href: so.url, target: "_blank", rel: "noopener" },
+        el("div", { class: "ic" }, icon("link", { size: 20 })),
+        el("div", { class: "body" }, el("h3", { text: so.title || so.url }), el("p", { text: so.description || so.url }))));
+    } catch { clear(srcBox); srcBox.append(emptyState("مفيش مصادر مضافة", "link")); }
   })();
   return box;
 }
@@ -504,20 +560,46 @@ async function renderAi() {
 async function renderMe() {
   const me = S.me, box = el("div");
   box.append(el("h1", { style: "margin:16px 4px" }, "حسابي"));
-  const nameInput = el("input", { type: "text", value: me.name || "" });
+  const nameInput = el("input", { type: "text", value: me.name || "", placeholder: "اسمك" });
   const levelSel = select(D.LEVELS, String(me.level || "1"));
   const deptSel = select(S.depts.map((d) => ({ value: d.id, label: (d.icon || "") + " " + d.name })), me.departmentId || "");
+  let staged = readPhoto(S.user.uid);
+  const avatarBox = el("div", { class: "avatar-edit" });
+  const paintAv = () => {
+    avatarBox.textContent = "";
+    avatarBox.append(avatarNode({ size: 92, photo: staged, name: nameInput.value, email: me.email }));
+  };
+  const file = el("input", { type: "file", accept: "image/*", hidden: true });
+  file.onchange = async () => {
+    try {
+      if (!file.files || !file.files[0]) return;
+      staged = await shrinkImage(file.files[0]);
+      paintAv();
+      toast("الصورة اتظبطت، اضغط حفظ البيانات", "ok");
+    } catch (e) { toast(errorText(e), "err"); }
+    finally { file.value = ""; }
+  };
+  const pick = el("button", { class: "mini brand", onclick: () => file.click() }, icon("user", { size: 15 }), " اختيار صورة");
+  const clearPhoto = el("button", { class: "mini", text: "إزالة", onclick: () => { staged = ""; paintAv(); } });
   const saveBtn = el("button", { class: "btn", text: "حفظ البيانات" });
   saveBtn.onclick = async () => {
+    const name = nameInput.value.trim();
+    if (name.length < 2) return toast("اكتب اسمك (حرفين على الأقل)", "err");
     saveBtn.disabled = true;
     try {
-      await F.updateDoc(docRef("users", S.user.uid), { name: nameInput.value.trim() || me.name, level: levelSel.value, departmentId: deptSel.value, updatedAt: now() });
-      toast("تم الحفظ", "ok");
+      await F.updateDoc(docRef("users", S.user.uid), { name, level: levelSel.value, departmentId: deptSel.value, updatedAt: now() });
+      const stored = writePhoto(S.user.uid, staged);
+      paintAv(); paintAvatar();
+      toast(stored ? "تم حفظ بياناتك وصورتك" : "الاسم اتحفظ، لكن الصورة مش اتحفظت (مساحة الجهاز ممتلئة)", stored ? "ok" : "err");
     } catch (e) { toast(errorText(e), "err"); } finally { saveBtn.disabled = false; }
   };
+  nameInput.oninput = paintAv;
+  paintAv();
   box.append(el("section", { class: "card" },
     el("h2", { text: "بياناتك" }), el("p", { class: "small", text: me.email || "" }),
-    field("الاسم", nameInput), field("القسم", deptSel), field("الفرقة", levelSel), saveBtn));
+    el("div", { class: "avatar-row" }, avatarBox, el("div", { class: "avatar-actions" }, pick, clearPhoto)),
+    field("الاسم", nameInput), field("القسم", deptSel), field("الفرقة", levelSel), saveBtn,
+    el("p", { class: "small", text: "الصورة بتتحفظ على جهازك فقط (مفيش رفع للسحابة)." })));
 
   const sub = await D.mySubscription(S.user.uid).catch(() => null);
   const usage = await D.myUsage(S.user.uid).catch(() => ({ dayCount: 0 }));
@@ -571,9 +653,12 @@ async function renderMe() {
   }
   box.append(refBox);
 
+  const singleBuild = /ArtsMenoufia/i.test(location.pathname);
   if (me.role === "manager" || me.role === "owner") {
     box.append(el("section", { class: "card" }, el("h2", { text: "لوحات الإدارة" }),
-      el("a", { class: "btn ghost", href: me.role === "owner" ? "../owner.html" : "../manager.html", text: me.role === "owner" ? "لوحة المالك" : "لوحة مسؤول القسم" })));
+      singleBuild
+        ? el("p", { class: "small", text: "لوحة " + (me.role === "owner" ? "المالك" : "مسؤول القسم") + " ليها ملف لوحدها: " + (me.role === "owner" ? "ArtsMenoufia-Owner.html" : "ArtsMenoufia-Manager.html") })
+        : el("a", { class: "btn ghost", href: me.role === "owner" ? "owner.html" : "manager.html", text: me.role === "owner" ? "لوحة المالك" : "لوحة مسؤول القسم" })));
   }
   box.append(el("button", { class: "btn ghost", style: "margin-top:12px", text: "تسجيل الخروج", onclick: () => A.signOut(auth) }));
   return box;
@@ -607,6 +692,8 @@ function paintIcons() {
   const bell = $("#btnAlerts"), th = $("#btnTheme");
   if (bell) { const t = bell.textContent; bell.textContent = ""; bell.append(icon("bell", { size: 20 })); }
   if (th) { th.textContent = ""; th.append(icon("moon", { size: 19 })); }
+  const av = $("#btnAvatar");
+  if (av) { av.textContent = ""; av.append(avatarNode({ size: 34, photo: readPhoto(S.user ? S.user.uid : ""), name: S.me && S.me.name, email: S.user && S.user.email })); }
   const mark = document.querySelector("header.app .mark");
   if (mark) { mark.textContent = ""; mark.append(icon("cap", { size: 17 })); }
   const link = document.querySelector('link[rel="icon"]');

@@ -190,3 +190,15 @@ nav.tabs button .ic svg{display:block;margin:0 auto}
 button.btn svg,button.mini svg{display:inline-block;vertical-align:-3px}
 .seg button svg{display:inline-block;vertical-align:-2px;margin-inline-end:4px}
 .state .ic{color:var(--muted)}
+
+/* avatars */
+.avatar{display:inline-grid;place-items:center;border-radius:50%;overflow:hidden;flex:0 0 auto;
+  background:linear-gradient(150deg,var(--brand),var(--brand-2));color:#fff;font-weight:800}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar-letter{font-size:.95rem;line-height:1}
+.avatar-edit .avatar{width:92px;height:92px;box-shadow:0 10px 24px color-mix(in srgb,var(--brand) 26%,transparent)}
+.avatar-edit .avatar-letter{font-size:2rem}
+.avatar-row{display:flex;align-items:center;gap:14px;margin:6px 0 12px}
+.avatar-actions{display:grid;gap:8px;flex:1}
+.avatar-actions button{width:100%}
+#btnAvatar{padding:0;overflow:hidden;border-radius:50%}
