@@ -2,6 +2,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import * as A from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import * as F from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { icon, FAVICON } from "./icons.js?v=20261212a";
 
 export const FB = {
   apiKey: "AIzaSyA3mSWBgVepGIcBv9kqLxsk9osYE59Xamo",
@@ -58,10 +59,10 @@ export function select(options, value, attrs = {}) {
 
 /* ---------- states ---------- */
 export const skeleton = (n = 3) => el("div", {}, ...Array.from({ length: n }, () => el("div", { class: "skel" })));
-export const emptyState = (text, icon = "🗂️", action) =>
-  el("div", { class: "state" }, el("span", { class: "ic", text: icon }), text, action || "");
+export const emptyState = (text, ic = "folder", action) =>
+  el("div", { class: "state" }, el("span", { class: "ic" }, icon(ic, { size: 26 })), text, action || "");
 export const errorState = (err, retry) =>
-  el("div", { class: "state" }, el("span", { class: "ic", text: "⚠️" }), errorText(err),
+  el("div", { class: "state" }, el("span", { class: "ic" }, icon("alert", { size: 26 })), errorText(err),
     retry ? el("button", { class: "mini brand", text: "حاول تاني", onclick: retry }) : "");
 
 const ERR = {
@@ -217,6 +218,7 @@ export function dropCache(prefix = "") {
 }
 
 /* ---------- theme ---------- */
+export { icon, FAVICON };
 export function initTheme() {
   const saved = (() => { try { return localStorage.getItem("am_theme"); } catch { return null; } })();
   const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;

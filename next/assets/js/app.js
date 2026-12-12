@@ -2,7 +2,7 @@
 import { auth, db, A, F, $, $$, el, clear, field, select, skeleton, emptyState, errorState, toast,
   sheet, confirmDialog, errorText, fmtDate, fmtDateTime, relTime, num, todayKey, monthKey, ms,
   linkInfo, initTheme, toggleTheme, cached, dropCache, watchProfile, ensureProfile, planActive, now,
-  col, docRef, getOne, getAll, count } from "./core.js?v=20261212a";
+  col, docRef, getOne, getAll, count, icon, FAVICON } from "./core.js?v=20261212a";
 import * as D from "./data.js?v=20261212a";
 import { itemCard, linkButtons } from "./forms.js?v=20261212a";
 
@@ -66,7 +66,7 @@ function authScreen() {
   });
 
   const card = el("div", { class: "card hero", style: "margin-top:26px;text-align:center" },
-    el("div", { style: "font-size:2.6rem;line-height:1.1" }, "🎓"),
+    el("div", { class: "brandmark" }, icon("cap", { size: 34 })),
     el("h1", { text: "آداب المنوفية" }),
     el("p", { class: "small", text: "منصة طلاب كلية الآداب — جامعة المنوفية" }));
   const form = el("div", { class: "card" },
@@ -154,7 +154,10 @@ export async function route() {
   }
 }
 window.addEventListener("hashchange", route);
-$("#btnTheme").onclick = () => toggleTheme();
+$("#btnTheme").onclick = () => {
+  const t = toggleTheme();
+  const b = $("#btnTheme"); b.textContent = ""; b.append(icon(t === "dark" ? "sun" : "moon", { size: 19 }));
+};
 $("#btnAlerts").onclick = () => (location.hash = "#/alerts");
 for (const b of $$("#tabs button")) b.onclick = () => (location.hash = "#/" + b.dataset.route);
 
@@ -163,7 +166,7 @@ const deptName = (id) => S.depts.find((d) => d.id === id)?.name || "";
 const myDept = () => S.depts.find((d) => d.id === S.me?.departmentId) || null;
 const planLabel = () => (planActive(S.me) ? (S.plans[S.me.aiPlanId]?.name || "بريميوم") : "المجاني");
 function planChip() {
-  return el("span", { class: "chip " + (planActive(S.me) ? "ok" : "muted"), text: planActive(S.me) ? "✨ " + planLabel() : "✨ باقة مجانية" });
+  return el("span", { class: "chip " + (planActive(S.me) ? "ok" : "muted") }, icon("sparkles", { size: 13 }), planActive(S.me) ? planLabel() : "باقة مجانية");
 }
 function sectionHead(title, action) {
   return el("div", { class: "section-head" }, el("h2", { text: title }), action || "");
@@ -190,18 +193,18 @@ async function renderHome() {
       el("div", { class: "grow" },
         el("h1", { text: "أهلًا " + (me.name || "") }),
         el("p", { class: "small", text: dept ? dept.name + " · الفرقة " + (me.level || "1") : "اختر قسمك من حسابك" })),
-      el("span", { style: "font-size:2rem" }, dept?.icon || "🎓")),
+      el("span", { class: "hero-ic" }, dept?.icon && !/^[a-z]+$/.test(dept.icon) ? dept.icon : icon("building", { size: 30 }))),
     el("div", { class: "row wrap-row", style: "margin-top:10px" }, planChip(),
       el("span", { class: "chip row-chip", text: "الفرقة " + (me.level || "1") }))));
 
   const tiles = [
-    ["files", "📄", "الملفات"], ["news", "📰", "الأخبار"], ["schedule", "🗓️", "المواعيد"],
-    ["community", "💬", "المجتمع"], ["ai", "✨", "المساعد"], ["me", "👤", "حسابي"],
+    ["files", "file", "الملفات"], ["news", "news", "الأخبار"], ["schedule", "calendar", "المواعيد"],
+    ["community", "community", "المجتمع"], ["ai", "sparkles", "المساعد"], ["me", "user", "حسابي"],
   ];
   const grid = el("div", { class: "tiles", style: "margin:6px 0 4px" });
   for (const [r, ic, label] of tiles)
     grid.append(el("button", { class: "tile", onclick: () => (location.hash = "#/" + r) },
-      el("span", { class: "ic", text: ic }), label));
+      el("span", { class: "ic" }, icon(ic, { size: 22 })), label));
   box.append(grid);
 
   const newsBox = el("div", { class: "card" }, skeleton(2));
@@ -217,13 +220,13 @@ async function renderHome() {
         me.departmentId ? D.deptList("exam_schedules", me.departmentId, 40) : [],
       ]);
       clear(newsBox);
-      if (!news.length) newsBox.append(emptyState("مفيش أخبار منشورة لسه", "📰"));
+      if (!news.length) newsBox.append(emptyState("مفيش أخبار منشورة لسه", "news"));
       else for (const n of news) newsBox.append(el("div", { style: "padding:8px 0;border-bottom:1px solid var(--line)" },
         el("h3", { text: n.title }), el("p", { class: "small", text: (n.body || "").slice(0, 110) }),
         el("small", { text: relTime(n.createdAt) })));
       clear(schedBox);
       const upcoming = exams.filter((x) => !x.date || x.date >= todayKey()).sort((a, b) => String(a.date).localeCompare(String(b.date))).slice(0, 3);
-      if (!upcoming.length) schedBox.append(emptyState("مفيش امتحانات مسجلة", "📝"));
+      if (!upcoming.length) schedBox.append(emptyState("مفيش امتحانات مسجلة", "pencil"));
       else for (const x of upcoming) schedBox.append(el("div", { class: "kv" },
         el("span", { text: (x.subjectName || "") + (x.place ? " · " + x.place : "") }),
         el("b", { text: (x.date || "") + (x.time ? " " + x.time : "") })));
@@ -240,7 +243,7 @@ const DEPT_TABS = [
 async function renderDept(arg, forcedTab) {
   const me = S.me;
   const deptId = arg && S.depts.some((d) => d.id === arg) ? arg : me.departmentId || S.depts[0]?.id;
-  if (!deptId) return el("div", { class: "card" }, emptyState("لسه مفيش أقسام مضافة. كلّم مالك المنصة.", "🏛️"));
+  if (!deptId) return el("div", { class: "card" }, emptyState("لسه مفيش أقسام مضافة. كلّم مالك المنصة.", "building"));
   const dept = S.depts.find((d) => d.id === deptId);
   const tab = forcedTab || new URLSearchParams(location.hash.split("?")[1] || "").get("tab") || "subjects";
   const box = el("div");
@@ -314,8 +317,8 @@ async function paintFiles(node, deptId) {
 async function renderSchedule() {
   const deptId = S.me.departmentId;
   const box = el("div");
-  box.append(el("h1", { style: "margin:16px 4px", text: "🗓️ مواعيدك" }));
-  if (!deptId) return el("div", { class: "card" }, emptyState("اختار قسمك من حسابك الأول", "🏛️"));
+  box.append(el("h1", { style: "margin:16px 4px" }, "مواعيدك"));
+  if (!deptId) return el("div", { class: "card" }, emptyState("اختار قسمك من حسابك الأول", "building"));
   const seg = el("div", { class: "seg" });
   const lecturesBtn = el("button", { text: "المحاضرات", "aria-pressed": "true" });
   const examsBtn = el("button", { text: "الامتحانات", "aria-pressed": "false" });
@@ -337,14 +340,14 @@ async function renderSchedule() {
           if (!day.length) continue;
           body.append(sectionHead(d.label));
           for (const x of day) body.append(el("div", { class: "item" },
-            el("div", { class: "ic", text: "📘" }),
+            el("div", { class: "ic" }, icon("cap", { size: 20 })),
             el("div", { class: "body" }, el("h3", { text: x.subjectName || "" }),
               el("p", { text: [x.startTime, x.endTime].filter(Boolean).join(" - ") + (x.place ? " · " + x.place : "") }),
               el("small", { text: "الفرقة " + (x.level || "كل الفرق") }))));
         }
       } else {
         for (const x of items) body.append(el("div", { class: "item" },
-          el("div", { class: "ic", text: "📝" }),
+          el("div", { class: "ic" }, icon("pencil", { size: 20 })),
           el("div", { class: "body" }, el("h3", { text: x.subjectName || "" }),
             el("p", { text: [x.date, x.time, x.place].filter(Boolean).join(" · ") }),
             x.notes ? el("small", { text: x.notes }) : "")));
@@ -360,20 +363,20 @@ async function renderSchedule() {
 /* ---------------- news + activities ---------------- */
 async function renderNews() {
   const box = el("div");
-  box.append(el("h1", { style: "margin:16px 4px", text: "📰 الأخبار والأنشطة" }));
+  box.append(el("h1", { style: "margin:16px 4px" }, "الأخبار والأنشطة"));
   const newsBox = el("div"), actBox = el("div");
   box.append(newsBox, sectionHead("الأنشطة"), actBox);
   (async () => {
     try {
       const [news, acts] = await Promise.all([D.newsFor(S.me.departmentId), D.deptList("activities", S.me.departmentId, 40)]);
       clear(newsBox);
-      if (!news.length) newsBox.append(emptyState("مفيش أخبار لسه", "📰"));
+      if (!news.length) newsBox.append(emptyState("مفيش أخبار لسه", "news"));
       for (const n of news) newsBox.append(el("article", { class: "card" },
         n.pinned ? el("span", { class: "chip", text: "📌 مثبت" }) : "",
         el("h2", { text: n.title }), el("p", { text: n.body || "" }),
         el("small", { text: fmtDateTime(n.createdAt) })));
       clear(actBox);
-      if (!acts.length) actBox.append(emptyState("مفيش أنشطة لسه", "🎭"));
+      if (!acts.length) actBox.append(emptyState("مفيش أنشطة لسه", "sparkles"));
       for (const a of acts) actBox.append(el("article", { class: "card" },
         el("h3", { text: a.title }), el("p", { class: "small", text: [a.date, a.place].filter(Boolean).join(" · ") }),
         el("p", { text: a.body || "" })));
@@ -385,7 +388,7 @@ async function renderNews() {
 /* ---------------- community ---------------- */
 async function renderCommunity() {
   const box = el("div");
-  box.append(el("h1", { style: "margin:16px 4px", text: "💬 مجتمع الطلاب" }));
+  box.append(el("h1", { style: "margin:16px 4px" }, "مجتمع الطلاب"));
   const post = el("textarea", { placeholder: "اكتب لزمايلك…", maxlength: "500" });
   const send = el("button", { class: "btn", text: "نشر" });
   box.append(el("div", { class: "card" }, post, send));
@@ -404,7 +407,7 @@ async function renderCommunity() {
   if (S.stopPosts) S.stopPosts();
   S.stopPosts = D.watchPosts((posts) => {
     clear(list);
-    if (!posts.length) return list.append(emptyState("مفيش منشورات لسه. ابدأ أنت.", "💬"));
+    if (!posts.length) return list.append(emptyState("مفيش منشورات لسه. ابدأ أنت.", "community"));
     for (const p of posts) {
       const mine = p.uid === S.user.uid;
       list.append(el("article", { class: "card tight" },
@@ -432,7 +435,7 @@ async function aiConfig() {
 }
 async function renderAi() {
   const box = el("div");
-  box.append(el("h1", { style: "margin:16px 4px", text: "✨ مساعد المذاكرة" }));
+  box.append(el("h1", { style: "margin:16px 4px" }, "مساعد المذاكرة"));
   const plan = planActive(S.me) ? S.plans[S.me.aiPlanId] : S.plans.free;
   const usage = await D.myUsage(S.user.uid).catch(() => ({ dayCount: 0, limit: 0 }));
   const limit = plan?.dailyLimit || 5;
@@ -498,7 +501,7 @@ async function renderAi() {
 /* ---------------- profile / subscription ---------------- */
 async function renderMe() {
   const me = S.me, box = el("div");
-  box.append(el("h1", { style: "margin:16px 4px", text: "👤 حسابي" }));
+  box.append(el("h1", { style: "margin:16px 4px" }, "حسابي"));
   const nameInput = el("input", { type: "text", value: me.name || "" });
   const levelSel = select(D.LEVELS, String(me.level || "1"));
   const deptSel = select(S.depts.map((d) => ({ value: d.id, label: (d.icon || "") + " " + d.name })), me.departmentId || "");
@@ -577,13 +580,13 @@ async function renderMe() {
 /* ---------------- notifications ---------------- */
 async function renderAlerts() {
   const box = el("div");
-  box.append(el("h1", { style: "margin:16px 4px", text: "🔔 الإشعارات" }));
+  box.append(el("h1", { style: "margin:16px 4px" }, "الإشعارات"));
   const list = el("div");
   box.append(list);
   try {
     const notes = await D.notificationsFor(S.user.uid, S.me.departmentId);
     clear(list);
-    if (!notes.length) list.append(emptyState("مفيش إشعارات", "🔔"));
+    if (!notes.length) list.append(emptyState("مفيش إشعارات", "bell"));
     for (const n of notes) list.append(el("article", { class: "card tight" },
       el("div", { class: "row" }, el("b", { text: n.title || "إشعار" }), el("span", { class: "grow" }), el("small", { text: relTime(n.createdAt) })),
       el("p", { class: "small", style: "margin:4px 0 0", text: n.body || "" })));
@@ -591,6 +594,25 @@ async function renderAlerts() {
   } catch (e) { clear(list); list.append(errorState(e, () => route())); }
   return box;
 }
+
+/* icons: nav, header, favicon */
+const NAV_ICONS = { home: "home", dept: "books", schedule: "calendar", ai: "sparkles", me: "user" };
+function paintIcons() {
+  for (const b of $$("#tabs button")) {
+    const slot = b.querySelector(".ic");
+    if (slot) { slot.textContent = ""; slot.append(icon(NAV_ICONS[b.dataset.route] || "folder", { size: 22 })); }
+  }
+  const bell = $("#btnAlerts"), th = $("#btnTheme");
+  if (bell) { const t = bell.textContent; bell.textContent = ""; bell.append(icon("bell", { size: 20 })); }
+  if (th) { th.textContent = ""; th.append(icon("moon", { size: 19 })); }
+  const link = document.querySelector('link[rel="icon"]');
+  if (link) link.href = FAVICON;
+  const apple = document.createElement("link");
+  apple.rel = "apple-touch-icon"; apple.href = FAVICON; document.head.append(apple);
+  const man = document.createElement("link");
+  man.rel = "manifest"; man.href = "manifest.webmanifest"; document.head.append(man);
+}
+paintIcons();
 
 /* start */
 if (!location.hash) location.hash = "#/home";

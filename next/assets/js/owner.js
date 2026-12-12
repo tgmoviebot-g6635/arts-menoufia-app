@@ -1,13 +1,14 @@
 // Arts Menoufia — owner console. Every write here is checked again by Firestore rules.
 import { auth, db, A, F, $, el, clear, field, select, skeleton, emptyState, errorState, toast, sheet,
   confirmDialog, errorText, fmtDate, fmtDateTime, num, monthKey, initTheme, toggleTheme, watchProfile, ms, now,
-  col, docRef, getOne, getAll, count, planActive } from "./core.js?v=20261212a";
+  col, docRef, getOne, getAll, count, planActive, icon, FAVICON } from "./core.js?v=20261212a";
 import * as D from "./data.js?v=20261212a";
 import { buildForm, itemCard } from "./forms.js?v=20261212a";
 
 initTheme();
 const view = $("#view"), appbar = $("#appbar");
-$("#btnTheme").onclick = () => toggleTheme();
+$("#btnTheme").onclick = () => { const t = toggleTheme(); const b = $("#btnTheme"); b.textContent = ""; b.append(icon(t === "dark" ? "sun" : "moon", { size: 19 })); };
+const l=document.querySelector('link[rel="icon"]'); if(l) l.href=FAVICON;
 const S = { user: null, me: null, depts: [], plans: null, section: "overview" };
 
 A.onAuthStateChanged(auth, (user) => {
@@ -35,7 +36,7 @@ function loginScreen() {
   };
   clear(view);
   view.append(el("section", { class: "card hero", style: "margin-top:26px;text-align:center" },
-    el("div", { style: "font-size:2.4rem" }, "👑"), el("h1", { text: "لوحة مالك المنصة" }),
+    el("div", { class: "brandmark" }, icon("shield", { size: 32 })), el("h1", { text: "لوحة مالك المنصة" }),
     el("p", { class: "small", text: "كل الصلاحيات: الأقسام، المسؤولين، الباقات، المدفوعات والمكافآت" })),
     el("div", { class: "card" }, email, pass, btn));
 }
@@ -47,18 +48,18 @@ function denied() {
 }
 
 const SECTIONS = [
-  ["overview", "📊", "نظرة عامة"], ["departments", "🏛️", "الأقسام"], ["managers", "🧑‍💼", "المسؤولون"],
-  ["users", "👥", "المستخدمون"], ["plans", "✨", "الباقات"], ["payments", "💳", "المدفوعات"],
-  ["rewards", "🎁", "المكافآت"], ["content", "🗂️", "المحتوى"], ["notices", "🔔", "الإشعارات"],
-  ["settings", "⚙️", "الإعدادات"], ["audit", "🧾", "السجل"],
+  ["overview", "chart", "نظرة عامة"], ["departments", "building", "الأقسام"], ["managers", "user", "المسؤولون"],
+  ["users", "users", "المستخدمون"], ["plans", "sparkles", "الباقات"], ["payments", "card", "المدفوعات"],
+  ["rewards", "gift", "المكافآت"], ["content", "folder", "المحتوى"], ["notices", "bell", "الإشعارات"],
+  ["settings", "settings", "الإعدادات"], ["audit", "scroll", "السجل"],
 ];
 
 function draw() {
   clear(view);
   const seg = el("div", { class: "seg", style: "margin-top:12px" });
   for (const [k, ic, label] of SECTIONS)
-    seg.append(el("button", { text: ic + " " + label, "aria-pressed": String(S.section === k),
-      onclick: () => { S.section = k; draw(); } }));
+    seg.append(el("button", { "aria-pressed": String(S.section === k), onclick: () => { S.section = k; draw(); } },
+      icon(ic, { size: 15 }), " " + label));
   const body = el("div");
   view.append(el("h1", { style: "margin:6px 4px 0", text: "لوحة المالك" }), seg, body);
   const fn = { overview: overview, departments: departments, managers: managers, users: users, plans: plans,
@@ -124,7 +125,7 @@ async function departments() {
   box.append(el("h2", { text: "الأقسام" }), name, icon, desc, add, seed);
   const list = el("div");
   box.append(el("div", { class: "divider" }), list);
-  if (!S.depts.length) list.append(emptyState("مفيش أقسام لسه", "🏛️"));
+  if (!S.depts.length) list.append(emptyState("مفيش أقسام لسه", "building"));
   for (const d of S.depts) {
     list.append(el("div", { class: "item" },
       el("div", { class: "ic", text: d.icon || "🏛️" }),
@@ -186,11 +187,11 @@ async function managers() {
   const list = el("div");
   box.append(el("div", { class: "divider" }), el("h3", { text: "المسؤولون الحاليون" }), list);
   const mgrs = await getAll("users", { where: [["role", "==", "manager"]], limit: 100 }).catch(() => []);
-  if (!mgrs.length) list.append(emptyState("مفيش مسؤولين لسه", "🧑‍💼"));
+  if (!mgrs.length) list.append(emptyState("مفيش مسؤولين لسه", "user"));
   for (const m of mgrs) {
     const d = S.depts.find((x) => x.id === m.departmentId);
     list.append(el("div", { class: "item" },
-      el("div", { class: "ic", text: "🧑‍💼" }),
+      el("div", { class: "ic" }, icon("user", { size: 20 })),
       el("div", { class: "body" }, el("h3", { text: m.name || m.email }),
         el("p", { text: (d?.name || "بدون قسم") + " · كود: " + (m.referralCode || "—") }),
         el("small", { text: planActive(m) ? "AI لحد " + fmtDate(m.aiExpiry) : "بدون اشتراك AI" })),
@@ -222,7 +223,7 @@ async function users() {
     try {
       const found = await getAll("users", { where: [["email", "==", mail]], limit: 5 });
       clear(out);
-      if (!found.length) return out.append(emptyState("مفيش مستخدم بالبريد ده", "👥"));
+      if (!found.length) return out.append(emptyState("مفيش مستخدم بالبريد ده", "users"));
       for (const u of found) out.append(userCard(u));
     } catch (e) { clear(out); out.append(errorState(e)); }
   };
@@ -238,7 +239,7 @@ async function users() {
 function userCard(u) {
   const d = S.depts.find((x) => x.id === u.departmentId);
   const card = el("div", { class: "item" },
-    el("div", { class: "ic", text: u.role === "owner" ? "👑" : u.role === "manager" ? "🧑‍💼" : "🎓" }),
+    el("div", { class: "ic" }, icon(u.role === "owner" ? "shield" : u.role === "manager" ? "user" : "cap", { size: 20 })),
     el("div", { class: "body" }, el("h3", { text: u.name || u.email }),
       el("p", { text: (u.email || "") + " · " + (d?.name || "بدون قسم") }),
       el("small", { text: `الدور: ${["owner", "manager", "student"].includes(u.role) ? { owner: "مالك", manager: "مسؤول", student: "طالب" }[u.role] : u.role} · AI: ${planActive(u) ? fmtDate(u.aiExpiry) : "مجاني"}` })),
@@ -297,11 +298,11 @@ async function payments() {
   const pending = all.filter((p) => p.status === "pending").sort((a, b) => ms(a.createdAt) - ms(b.createdAt));
   const done = all.filter((p) => p.status !== "pending").sort((a, b) => ms(b.createdAt) - ms(a.createdAt)).slice(0, 30);
   const pendCard = el("div", { class: "card" }, el("h2", { text: "طلبات في انتظار المراجعة" }));
-  if (!pending.length) pendCard.append(emptyState("مفيش طلبات جديدة", "💳"));
+  if (!pending.length) pendCard.append(emptyState("مفيش طلبات جديدة", "card"));
   for (const p of pending) pendCard.append(paymentRow(p, true));
   box.append(pendCard);
   const histCard = el("div", { class: "card" }, el("h2", { text: "آخر العمليات" }));
-  if (!done.length) histCard.append(emptyState("مفيش عمليات مسجلة", "🧾"));
+  if (!done.length) histCard.append(emptyState("مفيش عمليات مسجلة", "scroll"));
   for (const p of done) histCard.append(paymentRow(p, false));
   box.append(histCard);
   return box;
@@ -310,7 +311,7 @@ async function payments() {
 const STATUS_AR = { pending: "قيد المراجعة", paid: "مدفوع", refunded: "مسترد", canceled: "ملغي" };
 function paymentRow(p, actions) {
   const row = el("div", { class: "item" },
-    el("div", { class: "ic", text: "💳" }),
+    el("div", { class: "ic" }, icon("card", { size: 20 })),
     el("div", { class: "body" },
       el("h3", { text: (p.name || p.email || p.uid) + " — " + (p.planName || p.planId || "") }),
       el("p", { text: `عملية: ${p.reference || "—"} · ${p.amount || 0} ج · ${fmtDateTime(p.createdAt)}` }),
@@ -411,12 +412,12 @@ async function rewards() {
   box.append(el("h2", { text: "مكافآت المسؤولين" }),
     el("p", { class: "small", text: "كل ٥ اشتراكات مدفوعة وناجحة بكود المسؤول = شهر مجاني. المكافآت تراكمية ولا تُصفّر." }));
   const mgrs = await getAll("users", { where: [["role", "==", "manager"]], limit: 100 }).catch(() => []);
-  if (!mgrs.length) return box.append(emptyState("مفيش مسؤولين", "🎁"));
+  if (!mgrs.length) return box.append(emptyState("مفيش مسؤولين", "gift"));
   for (const m of mgrs) {
     const r = (await getOne("rewards", m.id).catch(() => null)) || { conversions: 0, monthsEarned: 0, monthsUsed: 0, monthsRemaining: 0 };
     const d = S.depts.find((x) => x.id === m.departmentId);
     box.append(el("div", { class: "item" },
-      el("div", { class: "ic", text: "🎁" }),
+      el("div", { class: "ic" }, icon("gift", { size: 20 })),
       el("div", { class: "body" }, el("h3", { text: m.name || m.email }),
         el("p", { text: (d?.name || "") + " · كود " + (m.referralCode || "—") }),
         el("small", { text: `اشتراكات: ${num(r.conversions || 0)} · مكتسب: ${num(r.monthsEarned || 0)} · مستخدم: ${num(r.monthsUsed || 0)} · متبقي: ${num(r.monthsRemaining || 0)}` })),
@@ -499,7 +500,7 @@ async function notices() {
   const list = el("div");
   box.append(el("div", { class: "divider" }), el("h3", { text: "آخر الإشعارات" }), list);
   const notes = await getAll("notifications", { limit: 20 }).catch(() => []);
-  if (!notes.length) list.append(emptyState("مفيش إشعارات", "🔔"));
+  if (!notes.length) list.append(emptyState("مفيش إشعارات", "bell"));
   for (const n of notes.sort((a, b) => ms(b.createdAt) - ms(a.createdAt)))
     list.append(el("div", { class: "kv" }, el("span", { text: n.title + " · " + (n.audience === "all" ? "الكل" : n.audience === "department" ? (S.depts.find((d) => d.id === n.departmentId)?.name || "قسم") : "طالب") }), el("b", { text: fmtDate(n.createdAt) })));
   return box;
@@ -554,7 +555,7 @@ async function settings() {
 async function audit() {
   const box = el("div", { class: "card" }, el("h2", { text: "سجل العمليات" }));
   const logs = await getAll("audit_logs", { limit: 40 }).catch(() => []);
-  if (!logs.length) return box.append(emptyState("مفيش عمليات مسجلة", "🧾"));
+  if (!logs.length) return box.append(emptyState("مفيش عمليات مسجلة", "scroll"));
   for (const l of logs.sort((a, b) => ms(b.createdAt) - ms(a.createdAt)))
     box.append(el("div", { class: "kv" }, el("span", { text: l.action + " · " + (l.target || "") }), el("b", { text: fmtDateTime(l.createdAt) })));
   return box;

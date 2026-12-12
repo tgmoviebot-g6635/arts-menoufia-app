@@ -1,5 +1,5 @@
 // Arts Menoufia — shared form + card builders (manager panel, owner panel).
-import { el, field, select, linkInfo, linkKindLabel, fmtDate, fmtDateTime } from "./core.js?v=20261212a";
+import { el, field, select, linkInfo, linkKindLabel, fmtDate, fmtDateTime, icon } from "./core.js?v=20261212a";
 import { LEVELS, CONTENT } from "./data.js?v=20261212a";
 
 export function inputFor(f, value) {
@@ -54,7 +54,7 @@ export function itemCard(name, doc, { onEdit, onDelete } = {}) {
   const title = (spec.title && spec.title(doc)) || doc.title || doc.name || "بدون عنوان";
   const sub = (spec.sub && spec.sub(doc)) || "";
   const card = el("article", { class: "item" },
-    el("div", { class: "ic", text: spec.icon || "📌" }),
+    el("div", { class: "ic" }, icon(spec.icon || "file", { size: 20 })),
     el("div", { class: "body" },
       el("h3", { text: title }),
       sub ? el("p", { text: sub }) : "",

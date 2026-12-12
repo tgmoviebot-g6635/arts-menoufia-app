@@ -1,13 +1,14 @@
 // Arts Menoufia — department manager dashboard (own department only; rules enforce it).
 import { auth, A, F, $, el, clear, field, select, skeleton, emptyState, errorState, toast, sheet,
   confirmDialog, errorText, fmtDate, fmtDateTime, num, initTheme, toggleTheme, watchProfile, ms, now,
-  col, docRef, getOne, getAll, count } from "./core.js?v=20261212a";
+  col, docRef, getOne, getAll, count, icon, FAVICON } from "./core.js?v=20261212a";
 import * as D from "./data.js?v=20261212a";
 import { buildForm, itemCard } from "./forms.js?v=20261212a";
 
 initTheme();
 const view = $("#view"), appbar = $("#appbar");
-$("#btnTheme").onclick = () => toggleTheme();
+$("#btnTheme").onclick = () => { const t = toggleTheme(); const b = $("#btnTheme"); b.textContent = ""; b.append(icon(t === "dark" ? "sun" : "moon", { size: 19 })); };
+const l=document.querySelector('link[rel="icon"]'); if(l) l.href=FAVICON;
 const S = { user: null, me: null, depts: [], stats: null };
 
 A.onAuthStateChanged(auth, (user) => {
@@ -35,7 +36,7 @@ function loginScreen() {
   };
   clear(view);
   view.append(el("section", { class: "card hero", style: "margin-top:26px;text-align:center" },
-    el("div", { style: "font-size:2.4rem" }, "🗂️"), el("h1", { text: "لوحة مسؤول القسم" }),
+    el("div", { class: "brandmark" }, icon("layers", { size: 32 })), el("h1", { text: "لوحة مسؤول القسم" }),
     el("p", { class: "small", text: "لإدارة محتوى قسمك ومتابعة اشتراكات كود الإحالة" })),
     el("div", { class: "card" }, email, pass, btn,
       el("p", { class: "small", text: "نفس بيانات دخول التطبيق." })));
@@ -53,7 +54,7 @@ async function draw() {
   const dept = S.depts.find((d) => d.id === S.me.departmentId);
   const box = el("div");
   box.append(el("section", { class: "card hero" },
-    el("div", { class: "row" }, el("span", { style: "font-size:2rem" }, dept?.icon || "🏛️"),
+    el("div", { class: "row" }, el("span", { class: "hero-ic" }, icon("building", { size: 28 })),
       el("div", { class: "grow" }, el("h1", { text: dept?.name || "قسمك" }),
         el("p", { class: "small", text: S.me.name + " · مسؤول القسم" })))));
 
