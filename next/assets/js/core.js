@@ -241,8 +241,10 @@ export function watchProfile(uid, cb, onErr) {
 }
 export async function ensureProfile(user, data) {
   const ref = docRef("users", user.uid);
-  const snap = await F.getDoc(ref);
-  if (snap.exists()) return { id: snap.id, ...snap.data() };
+  // A missing profile document is refused by the read rule, so a failed read means "create it".
+  let snap = null;
+  try { snap = await F.getDoc(ref); } catch (e) { snap = null; }
+  if (snap && snap.exists()) return { id: snap.id, ...snap.data() };
   const profile = { name: data.name || (user.email || "").split("@")[0], email: user.email, role: "student",
     departmentId: data.departmentId || "", level: data.level || "1", status: "active",
     aiPlanId: "", aiExpiry: 0, createdAt: now() };
