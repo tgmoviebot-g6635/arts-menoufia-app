@@ -4,12 +4,12 @@ import * as A from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"
 import * as F from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 export const FB = {
-  apiKey: "AIzaSyAtfv7LhAgoA44MDe9mqi3k7sb936XTSng",
-  authDomain: "arts-menoufia.firebaseapp.com",
-  projectId: "arts-menoufia",
-  storageBucket: "arts-menoufia.firebasestorage.app",
-  messagingSenderId: "933092673192",
-  appId: "1:933092673192:web:4565090b87033b045a649d",
+  apiKey: "AIzaSyA3mSWBgVepGIcBv9kqLxsk9osYE59Xamo",
+  authDomain: "next-step-c37e8.firebaseapp.com",
+  projectId: "next-step-c37e8",
+  storageBucket: "next-step-c37e8.firebasestorage.app",
+  messagingSenderId: "539429445794",
+  appId: "1:539429445794:web:5b2b503d352ff3ed2877fb",
 };
 export const PROJECT_ID = FB.projectId;
 export const app = initializeApp(FB);
