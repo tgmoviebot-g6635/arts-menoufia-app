@@ -605,6 +605,8 @@ function paintIcons() {
   const bell = $("#btnAlerts"), th = $("#btnTheme");
   if (bell) { const t = bell.textContent; bell.textContent = ""; bell.append(icon("bell", { size: 20 })); }
   if (th) { th.textContent = ""; th.append(icon("moon", { size: 19 })); }
+  const mark = document.querySelector("header.app .mark");
+  if (mark) { mark.textContent = ""; mark.append(icon("cap", { size: 17 })); }
   const link = document.querySelector('link[rel="icon"]');
   if (link) link.href = FAVICON;
   const apple = document.createElement("link");
