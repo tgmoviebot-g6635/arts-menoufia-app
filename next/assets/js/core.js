@@ -17,15 +17,15 @@ export const auth = A.getAuth(app);
 export { A, F };
 
 // Offline cache + fewer network reads. Falls back cleanly when IndexedDB is unavailable.
-let db;
+let _db;
 try {
-  db = F.initializeFirestore(app, {
+  _db = F.initializeFirestore(app, {
     localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }),
   });
 } catch (e) {
-  db = F.getFirestore(app);
+  _db = F.getFirestore(app);
 }
-export const db = db;
+export const db = _db;
 
 /* ---------- DOM ---------- */
 export const $ = (sel, root = document) => root.querySelector(sel);
