@@ -52,8 +52,10 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(env) });
-    if (url.pathname === "/health") return json(env, { ok: true, service: "arts-menoufia-ai" });
-    if (url.pathname !== "/ai" || request.method !== "POST") return json(env, { error: "not_found" }, 404);
+    if (url.pathname === "/health" || url.pathname === "/") {
+      if (request.method === "GET") return json(env, { ok: true, service: "arts-menoufia-ai", model: env.MODEL || DEFAULTS.MODEL });
+    }
+    if (!["/ai", "/"].includes(url.pathname) || request.method !== "POST") return json(env, { error: "not_found" }, 404);
 
     const auth = request.headers.get("authorization") || "";
     const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
