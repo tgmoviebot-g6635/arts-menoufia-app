@@ -7,7 +7,7 @@ workers_dev = true
 [vars]
 FIREBASE_PROJECT_ID = "next-step-c37e8"
 FIREBASE_API_KEY = "AIzaSyA3mSWBgVepGIcBv9kqLxsk9osYE59Xamo"
-MODEL = "gemini-2.5-flash"
+MODEL = "gemini-3.5-flash-lite"
 ALLOWED_ORIGINS = "https://tgmoviebot-g6635.github.io"
 
 # The Gemini key is NOT here. It is set as a secret:

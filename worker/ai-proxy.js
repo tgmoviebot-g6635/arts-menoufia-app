@@ -3,7 +3,7 @@
 // increments usage in Firestore with the user's own token, then calls Gemini.
 // Deploy: see worker/README.md. Secrets: GEMINI_API_KEY. Vars: FIREBASE_API_KEY, FIREBASE_PROJECT_ID, MODEL, ALLOWED_ORIGINS.
 
-const DEFAULTS = { MODEL: "gemini-2.5-flash", FIREBASE_PROJECT_ID: "next-step-c37e8" };
+const DEFAULTS = { MODEL: "gemini-3.5-flash-lite", FIREBASE_PROJECT_ID: "next-step-c37e8" };
 const PLAN_FALLBACK = { free: 5, monthly: 60, yearly: 60 };
 
 const cors = (env) => ({

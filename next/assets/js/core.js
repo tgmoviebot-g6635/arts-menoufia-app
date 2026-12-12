@@ -13,6 +13,8 @@ export const FB = {
   appId: "1:539429445794:web:5b2b503d352ff3ed2877fb",
 };
 export const PROJECT_ID = FB.projectId;
+// Worker URL baked in so the assistant works before an owner edits settings.
+export const AI_URL_FALLBACK = "";
 export const app = initializeApp(FB);
 export const auth = A.getAuth(app);
 export { A, F };

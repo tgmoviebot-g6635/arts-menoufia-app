@@ -2,7 +2,7 @@
 import { auth, db, A, F, $, $$, el, clear, field, select, skeleton, emptyState, errorState, toast,
   sheet, confirmDialog, errorText, fmtDate, fmtDateTime, relTime, num, todayKey, monthKey, ms,
   linkInfo, initTheme, toggleTheme, cached, dropCache, watchProfile, ensureProfile, planActive, now,
-  col, docRef, getOne, getAll, count, icon, FAVICON } from "./core.js?v=20261212a";
+  col, docRef, getOne, getAll, count, icon, FAVICON, AI_URL_FALLBACK } from "./core.js?v=20261212a";
 import * as D from "./data.js?v=20261212a";
 import { itemCard, linkButtons } from "./forms.js?v=20261212a";
 
@@ -430,7 +430,7 @@ const AI_GREETING = "اسألني أي حاجة في موادك، أو الصق 
 async function aiConfig() {
   return cached("appcfg", 10 * 60000, async () => {
     const s = await getOne("settings", "app").catch(() => null);
-    return { workerUrl: (s?.aiWorkerUrl || "").replace(/\/$/, ""), support: s?.supportContact || "" };
+    return { workerUrl: (s?.aiWorkerUrl || AI_URL_FALLBACK || "").replace(/\/$/, ""), support: s?.supportContact || "" };
   });
 }
 async function renderAi() {
