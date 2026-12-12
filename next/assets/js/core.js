@@ -248,7 +248,15 @@ export async function ensureProfile(user, data) {
   const profile = { name: data.name || (user.email || "").split("@")[0], email: user.email, role: "student",
     departmentId: data.departmentId || "", level: data.level || "1", status: "active",
     aiPlanId: "", aiExpiry: 0, createdAt: now() };
-  await F.setDoc(ref, profile, { merge: true });
-  return { id: user.uid, ...profile };
+  try {
+    await F.setDoc(ref, profile, { merge: true });
+    return { id: user.uid, ...profile };
+  } catch (e) {
+    // Someone (another tab, or the snapshot self-heal) may have created it a moment ago:
+    // a merge write then counts as an update and the role/status fields are refused.
+    const again = await F.getDoc(ref).catch(() => null);
+    if (again && again.exists()) return { id: again.id, ...again.data() };
+    throw e;
+  }
 }
 export function planActive(me) { return !!me && ms(me.aiExpiry) > Date.now(); }
