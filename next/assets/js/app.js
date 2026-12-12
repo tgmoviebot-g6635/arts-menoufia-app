@@ -101,7 +101,21 @@ A.onAuthStateChanged(auth, async (user) => {
   clear(view); view.append(skeleton(3));
   S.unsub = watchProfile(user.uid, async (me) => {
     if (!me) {
-      try { me = await ensureProfile(user, {}); } catch (e) { clear(view); view.append(errorState(e)); return; }
+      // Auth user without a users/{uid} document (e.g. signed up before the rules were live): create it.
+      try {
+        me = await ensureProfile(user, {});
+        toast("جهزنا ملفك الشخصي", "ok");
+      } catch (e) {
+        console.warn("[profile] cannot create profile", user.uid, e && e.code);
+        clear(view);
+        view.append(el("div", { class: "card" }, el("h2", { text: "تعذر تجهيز ملفك" }),
+          el("p", { class: "small", text: e && e.code === "permission-denied"
+            ? "الحساب موجود بس قاعدة البيانات رفضت إنشاء الملف الشخصي. اتأكد من نشر القواعد (rules) أو كلّم مسؤول القسم."
+            : errorText(e) }),
+          el("p", { class: "small mono", text: "uid: " + user.uid }),
+          el("button", { class: "btn", text: "حاول تاني", onclick: () => location.reload() })));
+        return;
+      }
     }
     if (me.status === "disabled") {
       clear(view);
@@ -121,7 +135,17 @@ A.onAuthStateChanged(auth, async (user) => {
       paintAvatar();
       paintAlertDot();
     }
-  }, (e) => { clear(view); view.append(errorState(e, () => location.reload())); });
+  }, (e) => {
+    console.warn("[profile] read failed", user.uid, e && e.code);
+    clear(view);
+    view.append(el("div", { class: "card" }, el("h2", { text: "تعذر تحميل بياناتك" }),
+      el("p", { class: "small", text: e && e.code === "permission-denied"
+        ? "قاعدة البيانات رفضت قراءة ملفك الشخصي. جرّب تسجيل الخروج والدخول، أو كلّم مسؤول القسم."
+        : errorText(e) }),
+      el("p", { class: "small mono", text: "uid: " + user.uid }),
+      el("button", { class: "btn", text: "حاول تاني", onclick: () => location.reload() }),
+      el("button", { class: "btn ghost", style: "margin-top:8px", text: "خروج", onclick: () => A.signOut(auth) })));
+  });
 });
 
 /* ---------------- router ---------------- */
@@ -143,6 +167,8 @@ function currentRoute() {
 }
 export async function route() {
   const { name, arg } = currentRoute();
+  if (!S.user) { authScreen(); return; }
+  if (!S.me) { clear(view); view.append(skeleton(3)); return; } // waiting for the profile snapshot
   setNav(["home", "dept", "schedule", "ai", "me"].includes(name) ? name : "");
   clear(view); view.append(skeleton(3));
   try {
@@ -234,7 +260,9 @@ function paintAlertDot() {
 
 /* ---------------- home ---------------- */
 async function renderHome() {
-  const me = S.me, dept = myDept();
+  const me = S.me;
+  if (!me) return el("div", { class: "card" }, skeleton(2));
+  const dept = myDept();
   const box = el("div");
   box.append(el("section", { class: "card hero" },
     el("div", { class: "row" },
@@ -290,6 +318,7 @@ const DEPT_TABS = [
 ];
 async function renderDept(arg, forcedTab) {
   const me = S.me;
+  if (!me) return el("div", { class: "card" }, skeleton(2));
   const deptId = arg && S.depts.some((d) => d.id === arg) ? arg : me.departmentId || S.depts[0]?.id;
   if (!deptId) return el("div", { class: "card" }, emptyState("لسه مفيش أقسام مضافة. كلّم مالك المنصة.", "building"));
   const dept = S.depts.find((d) => d.id === deptId);
@@ -363,6 +392,7 @@ async function paintFiles(node, deptId) {
 
 /* ---------------- schedule ---------------- */
 async function renderSchedule() {
+  if (!S.me) return el("div", { class: "card" }, skeleton(2));
   const deptId = S.me.departmentId;
   const box = el("div");
   box.append(el("h1", { style: "margin:16px 4px" }, "مواعيدك"));
@@ -410,6 +440,7 @@ async function renderSchedule() {
 
 /* ---------------- news + activities ---------------- */
 async function renderNews() {
+  if (!S.me) return el("div", { class: "card" }, skeleton(2));
   const box = el("div");
   box.append(el("h1", { style: "margin:16px 4px" }, "الأخبار والأنشطة"));
   const newsBox = el("div"), actBox = el("div"), srcBox = el("div");
@@ -443,6 +474,7 @@ async function renderNews() {
 
 /* ---------------- community ---------------- */
 async function renderCommunity() {
+  if (!S.me) return el("div", { class: "card" }, skeleton(2));
   const box = el("div");
   box.append(el("h1", { style: "margin:16px 4px" }, "مجتمع الطلاب"));
   const post = el("textarea", { placeholder: "اكتب لزمايلك…", maxlength: "500" });
@@ -492,6 +524,7 @@ async function aiConfig() {
   return cfg;
 }
 async function renderAi() {
+  if (!S.me) return el("div", { class: "card" }, skeleton(2));
   const box = el("div");
   box.append(el("h1", { style: "margin:16px 4px" }, "مساعد المذاكرة"));
   const plan = planActive(S.me) ? S.plans[S.me.aiPlanId] : S.plans.free;
@@ -558,7 +591,9 @@ async function renderAi() {
 
 /* ---------------- profile / subscription ---------------- */
 async function renderMe() {
-  const me = S.me, box = el("div");
+  const me = S.me;
+  if (!me) return el("div", { class: "card" }, skeleton(2));
+  const box = el("div");
   box.append(el("h1", { style: "margin:16px 4px" }, "حسابي"));
   const nameInput = el("input", { type: "text", value: me.name || "", placeholder: "اسمك" });
   const levelSel = select(D.LEVELS, String(me.level || "1"));
@@ -666,6 +701,7 @@ async function renderMe() {
 
 /* ---------------- notifications ---------------- */
 async function renderAlerts() {
+  if (!S.me) return el("div", { class: "card" }, skeleton(2));
   const box = el("div");
   box.append(el("h1", { style: "margin:16px 4px" }, "الإشعارات"));
   const list = el("div");

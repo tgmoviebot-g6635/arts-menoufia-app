@@ -246,7 +246,7 @@ export async function ensureProfile(user, data) {
   const profile = { name: data.name || (user.email || "").split("@")[0], email: user.email, role: "student",
     departmentId: data.departmentId || "", level: data.level || "1", status: "active",
     aiPlanId: "", aiExpiry: 0, createdAt: now() };
-  await F.setDoc(ref, profile);
+  await F.setDoc(ref, profile, { merge: true });
   return { id: user.uid, ...profile };
 }
 export function planActive(me) { return !!me && ms(me.aiExpiry) > Date.now(); }
